@@ -36,6 +36,9 @@ Then open http://127.0.0.1:5173 (API on port 8000, app on port 5173).
 | Backend tests | `cd backend; .venv\Scripts\python -m pytest -q` | 119 passed |
 | Independent targets (SymPy, does not import the solver) | `backend\.venv\Scripts\python scripts\verify_class_exercises.py` | 43/43 |
 | End-to-end, headless Microsoft Edge (servers running) | `node scripts\e2e_smoke.mjs` | 19/19 |
+| MATLAB cross-check (Control System Toolbox) | `backend\.venv\Scripts\python scripts\export_matlab_reference.py`, then run `matlab/gridlab_verify.m` in MATLAB | 105/105 agree |
+
+The MATLAB script rebuilds every preset from its block diagram (`tf`, `connect`, `lsim`) and compares poles, steady states, nadirs, the critical gain and every simulated curve with the solver and with the course values. It writes `matlab/results/` (comparison table, log and one figure per preset).
 
 ## Layout
 
@@ -46,6 +49,7 @@ Then open http://127.0.0.1:5173 (API on port 8000, app on port 5173).
 | `frontend/src` | React + TypeScript app, 3D station (three.js / React Three Fiber), block diagrams, charts, KaTeX |
 | `frontend/public/media` | Intro video and the nine explainer videos |
 | `scripts` | Dev launcher, end-to-end tests, independent verification, deployment build (`deploy/build_vercel.py`) |
+| `matlab` | MATLAB verification script and its latest results |
 | `docs/api/openapi.json` | API contract; `npm --prefix frontend run gen:api` regenerates the TypeScript types from it |
 
 ## Deploying

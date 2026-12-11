@@ -1,0 +1,106 @@
+Case,Quantity,Course,Solver,MATLAB,Tolerance,Difference,Pass,CoursePass
+A,"Closed-loop poles, max distance",NaN,0,6.21724893790088e-15,1e-06,6.21724893790088e-15,1,1
+A,"Number of closed-loop poles",NaN,3,3,0,0,1,1
+A,"Steady-state f, area 1 (Hz)",59.42307692,59.4230769230769,59.4230769230769,1e-06,0,1,1
+A,"f(t) area 1, max |difference| (Hz)",NaN,0,7.105427357601e-15,1e-06,7.105427357601e-15,1,1
+A,"Nadir, area 1 (Hz), solver grid",NaN,59.1069137020739,59.1069137020739,1e-09,7.105427357601e-15,1,1
+A,"Time of nadir, area 1 (s), solver grid",NaN,1.22,1.22,1e-09,0,1,1
+A,"Nadir, area 1 (Hz), 1 ms grid",NaN,59.1069137020739,59.1069115146521,0.001,2.18742177082731e-06,1,1
+A,"Time of nadir, area 1 (s), 1 ms grid",NaN,1.22,1.222,0.02,0.002,1,1
+A,"Steady-state dPm, unit 1 (MW)",NaN,48.0769230769231,48.0769230769231,1e-06,7.105427357601e-15,1,1
+A,"dPm(t) unit 1, max |difference| (MW)",NaN,0,3.26849658449646e-13,1e-06,3.26849658449646e-13,1,1
+A,"CLTF denominator coefficient s^3",1,NaN,1,1e-09,NaN,1,1
+A,"CLTF denominator coefficient s^2",7.08,NaN,7.08,1e-09,NaN,1,1
+A,"CLTF denominator coefficient s^1",10.56,NaN,10.56,1e-09,NaN,1,1
+A,"CLTF denominator coefficient s^0",20.8,NaN,20.8,1e-09,NaN,1,1
+A,"CLTF numerator coefficient s^2",0.1,NaN,0.1,1e-09,NaN,1,1
+A,"CLTF numerator coefficient s^1",0.7,NaN,0.7,1e-09,NaN,1,1
+A,"CLTF numerator coefficient s^0",1,NaN,1,1e-09,NaN,1,1
+A,"Critical gain K_crit (jw-axis crossing)",73.9648,73.9648,73.9648,0.0001,1.4210854715202e-14,1,1
+A,"R_crit = 1/K_crit (pu)",0.0135199446223068,0.0135199446223068,0.0135199446223068,1e-07,3.46944695195361e-18,1,1
+A,"jw-axis crossing at K_crit (rad/s)",3.25,3.249615361854,3.24961536185438,0.01,3.84137166520304e-13,1,1
+A,"Pole 1 real part (R = 0.05 pu)",-5.8863,-5.88631988406148,-5.88631988406149,0.0001,6.21724893790088e-15,1,1
+A,"Pole 2 real part (R = 0.05 pu)",-0.5968,-0.596840057969257,-0.596840057969258,0.0001,1.11022302462516e-15,1,1
+A,"Pole 2 imaginary part (R = 0.05 pu)",1.7825,1.78252600080492,1.78252600080492,0.0001,6.66133814775094e-16,1,1
+A,"Pole 3 real part (R = 0.05 pu)",-0.5968,-0.596840057969257,-0.596840057969258,0.0001,1.11022302462516e-15,1,1
+A,"Pole 3 imaginary part (R = 0.05 pu)",-1.7825,-1.78252600080492,-1.78252600080492,0.0001,6.66133814775094e-16,1,1
+B,"Closed-loop poles, max distance",NaN,0,5.32907051820075e-15,1e-06,5.32907051820075e-15,1,1
+B,"Number of closed-loop poles",NaN,5,5,0,0,1,1
+B,"Steady-state f, area 1 (Hz)",59.76,59.76,59.76,1e-06,0,1,1
+B,"f(t) area 1, max |difference| (Hz)",NaN,0,7.105427357601e-15,1e-06,7.105427357601e-15,1,1
+B,"Nadir, area 1 (Hz), solver grid",NaN,59.6207127818134,59.6207127818134,1e-09,7.105427357601e-15,1,1
+B,"Time of nadir, area 1 (s), solver grid",NaN,1.24,1.24,1e-09,0,1,1
+B,"Nadir, area 1 (Hz), 1 ms grid",NaN,59.6207127818134,59.6207029573509,0.001,9.82446249508939e-06,1,1
+B,"Time of nadir, area 1 (s), 1 ms grid",NaN,1.24,1.234,0.02,0.00600000000000001,1,1
+B,"Steady-state dPm, unit 1 (MW)",40,40,40,1e-06,7.105427357601e-15,1,1
+B,"dPm(t) unit 1, max |difference| (MW)",NaN,0,2.8421709430404e-13,1e-06,2.8421709430404e-13,1,1
+B,"Steady-state dPm, unit 2 (MW)",50,50,50,1e-06,1.4210854715202e-14,1,1
+B,"dPm(t) unit 2, max |difference| (MW)",NaN,0,4.54747350886464e-13,1e-06,4.54747350886464e-13,1,1
+B-D1.5,"Closed-loop poles, max distance",NaN,0,1.33226762955019e-14,1e-06,1.33226762955019e-14,1,1
+B-D1.5,"Number of closed-loop poles",NaN,5,5,0,0,1,1
+B-D1.5,"Steady-state f, area 1 (Hz)",59.775,59.775,59.775,1e-06,0,1,1
+B-D1.5,"f(t) area 1, max |difference| (Hz)",NaN,0,7.105427357601e-15,1e-06,7.105427357601e-15,1,1
+B-D1.5,"Nadir, area 1 (Hz), solver grid",NaN,59.6505230723853,59.6505230723853,1e-09,0,1,1
+B-D1.5,"Time of nadir, area 1 (s), solver grid",NaN,1.18,1.18,1e-09,0,1,1
+B-D1.5,"Nadir, area 1 (Hz), 1 ms grid",NaN,59.6505230723853,59.6505154207592,0.001,7.65162611315873e-06,1,1
+B-D1.5,"Time of nadir, area 1 (s), 1 ms grid",NaN,1.18,1.186,0.02,0.00600000000000001,1,1
+B-D1.5,"Steady-state dPm, unit 1 (MW)",37.5,37.5,37.5,1e-06,0,1,1
+B-D1.5,"dPm(t) unit 1, max |difference| (MW)",NaN,0,2.06057393370429e-13,1e-06,2.06057393370429e-13,1,1
+B-D1.5,"Steady-state dPm, unit 2 (MW)",46.875,46.875,46.875,1e-06,7.105427357601e-15,1,1
+B-D1.5,"dPm(t) unit 2, max |difference| (MW)",NaN,0,1.98951966012828e-13,1e-06,1.98951966012828e-13,1,1
+C,"Closed-loop poles, max distance",NaN,0,1.77635683940025e-15,1e-06,1.77635683940025e-15,1,1
+C,"Number of closed-loop poles",NaN,7,7,0,0,1,1
+C,"Steady-state f, area 1 (Hz)",59.7,59.7,59.7,1e-06,0,1,1
+C,"f(t) area 1, max |difference| (Hz)",NaN,0,1.4210854715202e-14,1e-06,1.4210854715202e-14,1,1
+C,"Nadir, area 1 (Hz), solver grid",NaN,59.1993049932537,59.1993049932537,1e-09,0,1,1
+C,"Time of nadir, area 1 (s), solver grid",NaN,1.14,1.14,1e-09,0,1,1
+C,"Nadir, area 1 (Hz), 1 ms grid",NaN,59.1993049932537,59.199276179294,0.001,2.88139596236192e-05,1,1
+C,"Time of nadir, area 1 (s), 1 ms grid",NaN,1.14,1.147,0.02,0.0069999999999999,1,1
+C,"Steady-state f, area 2 (Hz)",59.7,59.7,59.7,1e-06,0,1,1
+C,"f(t) area 2, max |difference| (Hz)",NaN,0,7.105427357601e-15,1e-06,7.105427357601e-15,1,1
+C,"Nadir, area 2 (Hz), solver grid",NaN,59.7000849498606,59.7000849498606,1e-09,7.105427357601e-15,1,1
+C,"Time of nadir, area 2 (s), solver grid",NaN,40.14,40.14,1e-09,0,1,1
+C,"Nadir, area 2 (Hz), 1 ms grid",NaN,59.7000849498606,59.7000849835468,0.001,3.36862555627704e-08,1,1
+C,"Time of nadir, area 2 (s), 1 ms grid",NaN,40.14,40.138,0.02,0.00200000000000244,1,1
+C,"Steady-state dPm, unit 1 (MW)",100,100,100,1e-06,1.4210854715202e-14,1,1
+C,"dPm(t) unit 1, max |difference| (MW)",NaN,0,2.27373675443232e-12,1e-06,2.27373675443232e-12,1,1
+C,"Steady-state dPm, unit 2 (MW)",80,80,80,1e-06,0,1,1
+C,"dPm(t) unit 2, max |difference| (MW)",NaN,0,1.32160948851379e-12,1e-06,1.32160948851379e-12,1,1
+C,"Steady-state tie flow P12 (MW)",-84.5,-84.5,-84.5,1e-06,1.4210854715202e-14,1,1
+C,"P12(t), max |difference| (MW)",NaN,0,1.63424829224823e-12,1e-06,1.63424829224823e-12,1,1
+C-AGC,"Closed-loop poles, max distance",NaN,0,1.24344978758018e-14,1e-06,1.24344978758018e-14,1,1
+C-AGC,"Number of closed-loop poles",NaN,9,9,0,0,1,1
+C-AGC,"Steady-state f, area 1 (Hz)",NaN,60,60,1e-06,0,1,1
+C-AGC,"f(t) area 1, max |difference| (Hz)",NaN,0,1.4210854715202e-14,1e-06,1.4210854715202e-14,1,1
+C-AGC,"Nadir, area 1 (Hz), solver grid",NaN,59.2291850396985,59.2291850396985,1e-09,0,1,1
+C-AGC,"Time of nadir, area 1 (s), solver grid",NaN,1.08,1.08,1e-09,0,1,1
+C-AGC,"Nadir, area 1 (Hz), 1 ms grid",NaN,59.2291850396985,59.2291317129706,0.001,5.33267279365646e-05,1,1
+C-AGC,"Time of nadir, area 1 (s), 1 ms grid",NaN,1.08,1.072,0.02,0.00800000000000001,1,1
+C-AGC,"Steady-state f, area 2 (Hz)",NaN,60,60,1e-06,0,1,1
+C-AGC,"f(t) area 2, max |difference| (Hz)",NaN,0,1.4210854715202e-14,1e-06,1.4210854715202e-14,1,1
+C-AGC,"Nadir, area 2 (Hz), solver grid",NaN,59.817037634682,59.817037634682,1e-09,0,1,1
+C-AGC,"Time of nadir, area 2 (s), solver grid",NaN,2.44,2.44,1e-09,0,1,1
+C-AGC,"Nadir, area 2 (Hz), 1 ms grid",NaN,59.817037634682,59.817037634682,0.001,1.4210854715202e-14,1,1
+C-AGC,"Time of nadir, area 2 (s), 1 ms grid",NaN,2.44,2.44,0.02,0,1,1
+C-AGC,"Steady-state dPm, unit 1 (MW)",NaN,187.5,187.5,1e-06,2.8421709430404e-14,1,1
+C-AGC,"dPm(t) unit 1, max |difference| (MW)",NaN,0,1.62003743753303e-12,1e-06,1.62003743753303e-12,1,1
+C-AGC,"Steady-state dPm, unit 2 (MW)",NaN,-0,0,1e-06,0,1,1
+C-AGC,"dPm(t) unit 2, max |difference| (MW)",NaN,0,9.50350909079134e-13,1e-06,9.50350909079134e-13,1,1
+C-AGC,"Steady-state tie flow P12 (MW)",NaN,0,0,1e-06,0,1,1
+C-AGC,"P12(t), max |difference| (MW)",NaN,0,8.03320951425768e-13,1e-06,8.03320951425768e-13,1,1
+C-AGC,"ACE(t) area 1, max |difference| (pu)",NaN,0,3.01857470226194e-15,1e-06,3.01857470226194e-15,1,1
+C-AGC,"ACE(t) area 2, max |difference| (pu)",NaN,0,7.09501901674514e-16,1e-06,7.09501901674514e-16,1,1
+A-AGC,"Closed-loop poles, max distance",NaN,0,1.19574679205636e-15,1e-06,1.19574679205636e-15,1,1
+A-AGC,"Number of closed-loop poles",NaN,4,4,0,0,1,1
+A-AGC,"Steady-state f, area 1 (Hz)",NaN,60,60,1e-06,0,1,1
+A-AGC,"f(t) area 1, max |difference| (Hz)",NaN,0,1.4210854715202e-14,1e-06,1.4210854715202e-14,1,1
+A-AGC,"Nadir, area 1 (Hz), solver grid",NaN,59.1500851009648,59.1500851009648,1e-09,0,1,1
+A-AGC,"Time of nadir, area 1 (s), solver grid",NaN,1.12,1.12,1e-09,0,1,1
+A-AGC,"Nadir, area 1 (Hz), 1 ms grid",NaN,59.1500851009648,59.1500728252651,0.001,1.2275699681652e-05,1,1
+A-AGC,"Time of nadir, area 1 (s), 1 ms grid",NaN,1.12,1.116,0.02,0.004,1,1
+A-AGC,"Steady-state dPm, unit 1 (MW)",NaN,50,50,1e-06,7.105427357601e-15,1,1
+A-AGC,"dPm(t) unit 1, max |difference| (MW)",NaN,0,4.05009359383257e-13,1e-06,4.05009359383257e-13,1,1
+A-AGC,"ACE(t) area 1, max |difference| (pu)",NaN,0,1.50316160885643e-16,1e-06,1.50316160885643e-16,1,1
+S-AVR,"AVR steady-state dVt (pu)",NaN,0.0454545454545455,0.0454545454545455,1e-09,0,1,1
+S-AVR,"AVR closed-loop poles, max distance",NaN,0,1.27897692436818e-13,1e-06,1.27897692436818e-13,1,1
+S-AVR,"Vt(t) max |difference| (pu)",NaN,0,2.22044604925031e-16,1e-06,2.22044604925031e-16,1,1

@@ -32,3 +32,6 @@ scripts/deliverables/node_modules/
 
 # Assembled Hugging Face Space (scripts/deploy/build_space.py)
 /deploy/
+
+# MATLAB reference data (regenerate with scripts/export_matlab_reference.py)
+matlab/gridlab_reference.json

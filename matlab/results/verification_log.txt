@@ -1,0 +1,129 @@
+GridLab 3D - MATLAB verification (26.1.0.3203278 (R2026a), 2026-12-11 23:11)
+Reference: scripts/export_matlab_reference.py, time step 0.01 s
+
+=== A: Isolated power station ===
+  preset data match the exported scenario
+  K_crit: exact from Im d(jw) = 0: 73.964800 at 3.249615 rad/s; allmargin (numerical): 73.971612
+=== B: Two generators in parallel ===
+  preset data match the exported scenario
+=== B-D1.5: Two generators in parallel, L = 1.5 ===
+  preset data match the exported scenario
+=== C: Two-area interconnection, primary control ===
+  preset data match the exported scenario
+=== C-AGC: Two areas with tie-line bias AGC (K_I = 0.3) ===
+  preset data match the exported scenario
+=== A-AGC: Isolated station with AGC (K_I = 7) ===
+  preset data match the exported scenario
+=== S-AVR: AVR reference step, +0.05 pu ===
+  preset data match the exported scenario
+
+Case    Quantity                                             Course           Solver           MATLAB     |diff| OK
+A       Closed-loop poles, max distance                           -                0  6.217248938e-15   6.22e-15 yes
+A       Number of closed-loop poles                               -                3                3   0.00e+00 yes
+A       Steady-state f, area 1 (Hz)                     59.42307692      59.42307692      59.42307692   0.00e+00 yes
+A       f(t) area 1, max |difference| (Hz)                        -                0  7.105427358e-15   7.11e-15 yes
+A       Nadir, area 1 (Hz), solver grid                           -       59.1069137       59.1069137   7.11e-15 yes
+A       Time of nadir, area 1 (s), solver grid                    -             1.22             1.22   0.00e+00 yes
+A       Nadir, area 1 (Hz), 1 ms grid                             -       59.1069137      59.10691151   2.19e-06 yes
+A       Time of nadir, area 1 (s), 1 ms grid                      -             1.22            1.222   2.00e-03 yes
+A       Steady-state dPm, unit 1 (MW)                             -      48.07692308      48.07692308   7.11e-15 yes
+A       dPm(t) unit 1, max |difference| (MW)                      -                0  3.268496584e-13   3.27e-13 yes
+A       CLTF denominator coefficient s^3                          1                -                1          - yes
+A       CLTF denominator coefficient s^2                       7.08                -             7.08          - yes
+A       CLTF denominator coefficient s^1                      10.56                -            10.56          - yes
+A       CLTF denominator coefficient s^0                       20.8                -             20.8          - yes
+A       CLTF numerator coefficient s^2                          0.1                -              0.1          - yes
+A       CLTF numerator coefficient s^1                          0.7                -              0.7          - yes
+A       CLTF numerator coefficient s^0                            1                -                1          - yes
+A       Critical gain K_crit (jw-axis crossing)             73.9648          73.9648          73.9648   1.42e-14 yes
+A       R_crit = 1/K_crit (pu)                        0.01351994462    0.01351994462    0.01351994462   3.47e-18 yes
+A       jw-axis crossing at K_crit (rad/s)                     3.25      3.249615362      3.249615362   3.84e-13 yes
+A       Pole 1 real part (R = 0.05 pu)                      -5.8863     -5.886319884     -5.886319884   6.22e-15 yes
+A       Pole 2 real part (R = 0.05 pu)                      -0.5968     -0.596840058     -0.596840058   1.11e-15 yes
+A       Pole 2 imaginary part (R = 0.05 pu)                  1.7825      1.782526001      1.782526001   6.66e-16 yes
+A       Pole 3 real part (R = 0.05 pu)                      -0.5968     -0.596840058     -0.596840058   1.11e-15 yes
+A       Pole 3 imaginary part (R = 0.05 pu)                 -1.7825     -1.782526001     -1.782526001   6.66e-16 yes
+B       Closed-loop poles, max distance                           -                0  5.329070518e-15   5.33e-15 yes
+B       Number of closed-loop poles                               -                5                5   0.00e+00 yes
+B       Steady-state f, area 1 (Hz)                           59.76            59.76            59.76   0.00e+00 yes
+B       f(t) area 1, max |difference| (Hz)                        -                0  7.105427358e-15   7.11e-15 yes
+B       Nadir, area 1 (Hz), solver grid                           -      59.62071278      59.62071278   7.11e-15 yes
+B       Time of nadir, area 1 (s), solver grid                    -             1.24             1.24   0.00e+00 yes
+B       Nadir, area 1 (Hz), 1 ms grid                             -      59.62071278      59.62070296   9.82e-06 yes
+B       Time of nadir, area 1 (s), 1 ms grid                      -             1.24            1.234   6.00e-03 yes
+B       Steady-state dPm, unit 1 (MW)                            40               40               40   7.11e-15 yes
+B       dPm(t) unit 1, max |difference| (MW)                      -                0  2.842170943e-13   2.84e-13 yes
+B       Steady-state dPm, unit 2 (MW)                            50               50               50   1.42e-14 yes
+B       dPm(t) unit 2, max |difference| (MW)                      -                0  4.547473509e-13   4.55e-13 yes
+B-D1.5  Closed-loop poles, max distance                           -                0   1.33226763e-14   1.33e-14 yes
+B-D1.5  Number of closed-loop poles                               -                5                5   0.00e+00 yes
+B-D1.5  Steady-state f, area 1 (Hz)                          59.775           59.775           59.775   0.00e+00 yes
+B-D1.5  f(t) area 1, max |difference| (Hz)                        -                0  7.105427358e-15   7.11e-15 yes
+B-D1.5  Nadir, area 1 (Hz), solver grid                           -      59.65052307      59.65052307   0.00e+00 yes
+B-D1.5  Time of nadir, area 1 (s), solver grid                    -             1.18             1.18   0.00e+00 yes
+B-D1.5  Nadir, area 1 (Hz), 1 ms grid                             -      59.65052307      59.65051542   7.65e-06 yes
+B-D1.5  Time of nadir, area 1 (s), 1 ms grid                      -             1.18            1.186   6.00e-03 yes
+B-D1.5  Steady-state dPm, unit 1 (MW)                          37.5             37.5             37.5   0.00e+00 yes
+B-D1.5  dPm(t) unit 1, max |difference| (MW)                      -                0  2.060573934e-13   2.06e-13 yes
+B-D1.5  Steady-state dPm, unit 2 (MW)                        46.875           46.875           46.875   7.11e-15 yes
+B-D1.5  dPm(t) unit 2, max |difference| (MW)                      -                0   1.98951966e-13   1.99e-13 yes
+C       Closed-loop poles, max distance                           -                0  1.776356839e-15   1.78e-15 yes
+C       Number of closed-loop poles                               -                7                7   0.00e+00 yes
+C       Steady-state f, area 1 (Hz)                            59.7             59.7             59.7   0.00e+00 yes
+C       f(t) area 1, max |difference| (Hz)                        -                0  1.421085472e-14   1.42e-14 yes
+C       Nadir, area 1 (Hz), solver grid                           -      59.19930499      59.19930499   0.00e+00 yes
+C       Time of nadir, area 1 (s), solver grid                    -             1.14             1.14   0.00e+00 yes
+C       Nadir, area 1 (Hz), 1 ms grid                             -      59.19930499      59.19927618   2.88e-05 yes
+C       Time of nadir, area 1 (s), 1 ms grid                      -             1.14            1.147   7.00e-03 yes
+C       Steady-state f, area 2 (Hz)                            59.7             59.7             59.7   0.00e+00 yes
+C       f(t) area 2, max |difference| (Hz)                        -                0  7.105427358e-15   7.11e-15 yes
+C       Nadir, area 2 (Hz), solver grid                           -      59.70008495      59.70008495   7.11e-15 yes
+C       Time of nadir, area 2 (s), solver grid                    -            40.14            40.14   0.00e+00 yes
+C       Nadir, area 2 (Hz), 1 ms grid                             -      59.70008495      59.70008498   3.37e-08 yes
+C       Time of nadir, area 2 (s), 1 ms grid                      -            40.14           40.138   2.00e-03 yes
+C       Steady-state dPm, unit 1 (MW)                           100              100              100   1.42e-14 yes
+C       dPm(t) unit 1, max |difference| (MW)                      -                0  2.273736754e-12   2.27e-12 yes
+C       Steady-state dPm, unit 2 (MW)                            80               80               80   0.00e+00 yes
+C       dPm(t) unit 2, max |difference| (MW)                      -                0  1.321609489e-12   1.32e-12 yes
+C       Steady-state tie flow P12 (MW)                        -84.5            -84.5            -84.5   1.42e-14 yes
+C       P12(t), max |difference| (MW)                             -                0  1.634248292e-12   1.63e-12 yes
+C-AGC   Closed-loop poles, max distance                           -                0  1.243449788e-14   1.24e-14 yes
+C-AGC   Number of closed-loop poles                               -                9                9   0.00e+00 yes
+C-AGC   Steady-state f, area 1 (Hz)                               -               60               60   0.00e+00 yes
+C-AGC   f(t) area 1, max |difference| (Hz)                        -                0  1.421085472e-14   1.42e-14 yes
+C-AGC   Nadir, area 1 (Hz), solver grid                           -      59.22918504      59.22918504   0.00e+00 yes
+C-AGC   Time of nadir, area 1 (s), solver grid                    -             1.08             1.08   0.00e+00 yes
+C-AGC   Nadir, area 1 (Hz), 1 ms grid                             -      59.22918504      59.22913171   5.33e-05 yes
+C-AGC   Time of nadir, area 1 (s), 1 ms grid                      -             1.08            1.072   8.00e-03 yes
+C-AGC   Steady-state f, area 2 (Hz)                               -               60               60   0.00e+00 yes
+C-AGC   f(t) area 2, max |difference| (Hz)                        -                0  1.421085472e-14   1.42e-14 yes
+C-AGC   Nadir, area 2 (Hz), solver grid                           -      59.81703763      59.81703763   0.00e+00 yes
+C-AGC   Time of nadir, area 2 (s), solver grid                    -             2.44             2.44   0.00e+00 yes
+C-AGC   Nadir, area 2 (Hz), 1 ms grid                             -      59.81703763      59.81703763   1.42e-14 yes
+C-AGC   Time of nadir, area 2 (s), 1 ms grid                      -             2.44             2.44   0.00e+00 yes
+C-AGC   Steady-state dPm, unit 1 (MW)                             -            187.5            187.5   2.84e-14 yes
+C-AGC   dPm(t) unit 1, max |difference| (MW)                      -                0  1.620037438e-12   1.62e-12 yes
+C-AGC   Steady-state dPm, unit 2 (MW)                             -               -0                0   0.00e+00 yes
+C-AGC   dPm(t) unit 2, max |difference| (MW)                      -                0  9.503509091e-13   9.50e-13 yes
+C-AGC   Steady-state tie flow P12 (MW)                            -                0                0   0.00e+00 yes
+C-AGC   P12(t), max |difference| (MW)                             -                0  8.033209514e-13   8.03e-13 yes
+C-AGC   ACE(t) area 1, max |difference| (pu)                      -                0  3.018574702e-15   3.02e-15 yes
+C-AGC   ACE(t) area 2, max |difference| (pu)                      -                0  7.095019017e-16   7.10e-16 yes
+A-AGC   Closed-loop poles, max distance                           -                0  1.195746792e-15   1.20e-15 yes
+A-AGC   Number of closed-loop poles                               -                4                4   0.00e+00 yes
+A-AGC   Steady-state f, area 1 (Hz)                               -               60               60   0.00e+00 yes
+A-AGC   f(t) area 1, max |difference| (Hz)                        -                0  1.421085472e-14   1.42e-14 yes
+A-AGC   Nadir, area 1 (Hz), solver grid                           -       59.1500851       59.1500851   0.00e+00 yes
+A-AGC   Time of nadir, area 1 (s), solver grid                    -             1.12             1.12   0.00e+00 yes
+A-AGC   Nadir, area 1 (Hz), 1 ms grid                             -       59.1500851      59.15007283   1.23e-05 yes
+A-AGC   Time of nadir, area 1 (s), 1 ms grid                      -             1.12            1.116   4.00e-03 yes
+A-AGC   Steady-state dPm, unit 1 (MW)                             -               50               50   7.11e-15 yes
+A-AGC   dPm(t) unit 1, max |difference| (MW)                      -                0  4.050093594e-13   4.05e-13 yes
+A-AGC   ACE(t) area 1, max |difference| (pu)                      -                0  1.503161609e-16   1.50e-16 yes
+S-AVR   AVR steady-state dVt (pu)                                 -    0.04545454545    0.04545454545   0.00e+00 yes
+S-AVR   AVR closed-loop poles, max distance                       -                0  1.278976924e-13   1.28e-13 yes
+S-AVR   Vt(t) max |difference| (pu)                               -                0  2.220446049e-16   2.22e-16 yes
+
+105 comparisons, 27 against a course value; largest time-response difference 2.27e-12.
+RESULT: all 105 comparisons agree within tolerance.
+Results: matlab/results (comparison.csv, verification_log.txt, fig_*.png)
