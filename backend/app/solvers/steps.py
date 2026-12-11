@@ -29,6 +29,49 @@ def _step(group, title, latex, note=""):
     return {"group": group, "title": title, "latex": latex, "note": note}
 
 
+def protection_steps(full, events, m: LinearModel) -> list[dict]:
+    """Trip and load shedding as the power deficit each area sees (A-41)."""
+    G = "Trip and load shedding"
+    SB = full.base_mva
+    out = []
+    for a in full.areas:
+        trips = [(e, next(u for u in full.units if u.id == e.unit_id)) for e in events if e.kind == "unit_trip"]
+        trips = [(e, u) for e, u in trips if u.area_id == a.id]
+        sheds = sorted((e for e in events if e.kind == "load_shed" and e.area_id == a.id), key=lambda e: e.t_s)
+        steps_mw = sum(e.dP_mw for e in events if e.kind == "load_step" and e.area_id == a.id)
+        if not trips and not sheds:
+            continue
+        for e, u in trips:
+            out.append(_step(G, f"{u.name} trips at t = {g(e.t_s)} s",
+                             rf"P_{{0,{u.id}}} = {g(u.p0_mw)}\ \text{{MW lost}},\quad "
+                             rf"H_a = \sum_{{\text{{online}}}} \dfrac{{H_i S_i}}{{S_B}} = {g(m.H_a[a.id])}\ \text{{s}}",
+                             "its inertia and its governor leave the area with it"))
+            dp = u.p0_mw / SB
+            out.append(_step(G, "Initial rate of change of frequency (RoCoF)",
+                             rf"\left.\dfrac{{df}}{{dt}}\right|_{{0^+}} = -\dfrac{{f_0\,\Delta P}}{{2H_a}} = "
+                             rf"-\dfrac{{{g(full.f0_hz)}\times{g(dp)}}}{{2\times{g(m.H_a[a.id])}}} = "
+                             rf"{g(-full.f0_hz * dp / (2 * m.H_a[a.id]), 4)}\ \text{{Hz/s}}",
+                             "just after the trip, before any governor moves; less inertia means a faster fall"))
+        for e in sheds:
+            stg = a.ufls[e.stage]
+            out.append(_step(G, f"Load-shedding stage {e.stage + 1} acts",
+                             rf"f < {g(stg.f_hz)}\ \text{{Hz at }} t = {g(e.t_trigger_s, 4)}\ \text{{s}}\ \Rightarrow\ "
+                             rf"{g(e.dP_mw)}\ \text{{MW shed at }} t = {g(e.t_s, 4)}\ \text{{s}}",
+                             f"relay and breaker delay {g(stg.delay_s)} s"))
+        lost = sum(u.p0_mw for _, u in trips)
+        shed = sum(e.dP_mw for e in sheds)
+        terms = [rf"{g(lost)}\ (\text{{trip}})"] if lost else []
+        if steps_mw:
+            terms.append(rf"{g(steps_mw)}\ (\text{{load steps}})")
+        if shed:
+            terms.append(rf"-\,{g(shed)}\ (\text{{shed}})")
+        out.append(_step(G, f"Net power deficit ({a.name})",
+                         rf"\Delta P = {' + '.join(terms).replace('+ -', '-')} = {g(lost + steps_mw - shed)}\ \text{{MW}}"
+                         rf" = {g((lost + steps_mw - shed) / SB)}\ \text{{pu}}",
+                         "the steady-state steps below treat it as the area's load change"))
+    return out
+
+
 def steady_steps(m: LinearModel, ss: dict) -> list[dict]:
     sc = m.sc
     SB, f0 = sc.base_mva, sc.f0_hz

@@ -25,7 +25,7 @@ export function Metrics() {
   if (!a) return null;
   const m = a.metrics;
   const evs = sc.events ?? [];
-  const freqDist = evs.some((e) => (e.kind === "load_step" || e.kind === "ref_step") && e.dP_mw !== 0) || sc.units.some((u) => (u.dPref_pu ?? 0) !== 0);
+  const freqDist = evs.some((e) => e.kind === "unit_trip" || ((e.kind === "load_step" || e.kind === "ref_step") && e.dP_mw !== 0)) || sc.units.some((u) => (u.dPref_pu ?? 0) !== 0);
   const avrDist = evs.some((e) => (e.kind === "vref_step" || e.kind === "v_disturbance") && e.dV_pu !== 0);
   return (
     <dl className="metrics">

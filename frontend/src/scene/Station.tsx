@@ -183,6 +183,39 @@ function FrequencySensor() {
   );
 }
 
+/* Lit windows on the load blocks (A-41): four per block, twelve in all, so each window stands for 1/12 of the area's
+   initial load. As load-shedding stages act, the share of windows that go dark equals the share of load shed (from C
+   backwards); in a blackout all of them go dark. */
+const LIT = new THREE.MeshStandardMaterial({ color: "#ffd98a", emissive: "#ffb347", emissiveIntensity: 1.4, roughness: 0.5 });
+const DARK = new THREE.MeshStandardMaterial({ color: "#2b2d33", roughness: 0.8 });
+const WINDOWS = 4;
+function darkWindows(areaId: string, load0: number, total: number) {
+  if (live.blackout) return total;
+  const shed = live.shedMw[areaId] ?? 0;
+  if (shed <= 0) return 0;
+  return load0 > 0 ? Math.min(total, Math.max(1, Math.round((total * shed) / load0))) : Math.min(total, (live.shedBlocks[areaId] ?? 0) * WINDOWS);
+}
+function LoadLights({ index, areaId, position }: { index: number; areaId: string; position: [number, number, number] }) {
+  const refs = useRef<(THREE.Mesh | null)[]>([]);
+  const load0 = useSim((s) => s.scenario.areas.find((a) => a.id === areaId)?.load0_mw ?? 0);
+  useFrame(() => {
+    const total = LOADS.z.length * WINDOWS;
+    const dark = darkWindows(areaId, load0, total);
+    refs.current.forEach((m, j) => {
+      if (m) m.material = index * WINDOWS + j >= total - dark ? DARK : LIT;
+    });
+  });
+  return (
+    <group position={position}>
+      {Array.from({ length: WINDOWS }, (_, j) => (
+        <mesh key={j} ref={(m) => { refs.current[j] = m; }} position={[0, 0, -0.375 + j * 0.25]} material={LIT}>
+          <boxGeometry args={[0.93, 0.14, 0.2]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 /** One area's bus (bays from..to), its loads and voltage transformers. */
 function BusAndLoads({ from, to, letters }: { from: number; to: number; letters: string }) {
   const loadCtx = useCtxLabel("load");
@@ -279,13 +312,14 @@ function BusAndLoads({ from, to, letters }: { from: number; to: number; letters:
           <mesh key={i} geometry={t} material={M.copper} />
         ))}
         {g.dropCurves.map((c, i) => (
-          <FlowDots key={`d${i}`} curve={c} mw={() => (live.dem[areaId] ?? 0) / LOADS.z.length} />
+          <FlowDots key={`d${i}`} curve={c} mw={() => (live.blackout ? 0 : (live.dem[areaId] ?? 0) / LOADS.z.length)} />
         ))}
         {LOADS.z.map((z, i) => (
           <group key={z}>
             <mesh material={M.paintLight} position={[LOADS.x, 0.72, z + z0]} castShadow receiveShadow>
               <boxGeometry args={[0.9, 1.44, 1.0]} />
             </mesh>
+            <LoadLights index={i} areaId={areaId} position={[LOADS.x, 1.12, z + z0]} />
             <Tag position={[LOADS.x, 1.85, z + z0]} show={loadLabels}>{letters[i]}</Tag>
           </group>
         ))}

@@ -16,7 +16,9 @@
           "load0_mw": 150.0,
           "agc_enabled": false,
           "Ki": 0.0,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         }
       ],
       "units": [
@@ -83,7 +85,9 @@
           "load0_mw": 900.0,
           "agc_enabled": false,
           "Ki": 0.0,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         }
       ],
       "units": [
@@ -184,7 +188,9 @@
           "load0_mw": 900.0,
           "agc_enabled": false,
           "Ki": 0.0,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         }
       ],
       "units": [
@@ -285,7 +291,9 @@
           "load0_mw": 150.0,
           "agc_enabled": false,
           "Ki": 0.0,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         }
       ],
       "units": [
@@ -354,7 +362,9 @@
           "load0_mw": 150.0,
           "agc_enabled": false,
           "Ki": 0.0,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         }
       ],
       "units": [
@@ -418,7 +428,9 @@
           "load0_mw": 600.0,
           "agc_enabled": false,
           "Ki": 0.0,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         }
       ],
       "units": [
@@ -564,6 +576,160 @@
       ]
     },
     {
+      "id": "S-TRIP",
+      "title": "Generator trip and load shedding",
+      "module": "fundamentals",
+      "source": "supplemental (illustrative: the course gives no protection settings)",
+      "f0_hz": 60,
+      "base_mva": 1000.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Single area",
+          "D_pu": 1.0,
+          "load0_mw": 1000.0,
+          "agc_enabled": false,
+          "Ki": 0.0,
+          "bias_B_pu": null,
+          "ufls": [
+            {
+              "f_hz": 59.3,
+              "shed_mw": 100.0,
+              "delay_s": 0.1
+            },
+            {
+              "f_hz": 59.0,
+              "shed_mw": 100.0,
+              "delay_s": 0.1
+            },
+            {
+              "f_hz": 58.7,
+              "shed_mw": 100.0,
+              "delay_s": 0.1
+            }
+          ],
+          "uf_trip_hz": 57.5
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Unit 1",
+          "area_id": "a1",
+          "rating_mva": 400.0,
+          "p_max_mw": 380.0,
+          "p0_mw": 250.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "rating_mva",
+            "p_max_mw",
+            "p0_mw",
+            "H_s",
+            "Tg_s",
+            "Tt_s"
+          ]
+        },
+        {
+          "id": "g2",
+          "name": "Unit 2",
+          "area_id": "a1",
+          "rating_mva": 400.0,
+          "p_max_mw": 380.0,
+          "p0_mw": 250.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "rating_mva",
+            "p_max_mw",
+            "p0_mw",
+            "H_s",
+            "Tg_s",
+            "Tt_s"
+          ]
+        },
+        {
+          "id": "g3",
+          "name": "Unit 3",
+          "area_id": "a1",
+          "rating_mva": 600.0,
+          "p_max_mw": 570.0,
+          "p0_mw": 500.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "rating_mva",
+            "p_max_mw",
+            "p0_mw",
+            "H_s",
+            "Tg_s",
+            "Tt_s"
+          ]
+        }
+      ],
+      "tie_lines": [],
+      "events": [
+        {
+          "kind": "unit_trip",
+          "t_s": 1.0,
+          "unit_id": "g3"
+        }
+      ],
+      "response_units": "Hz",
+      "assumptions": [
+        "A-29",
+        "A-41"
+      ]
+    },
+    {
       "id": "C",
       "title": "Two-area interconnection, primary control",
       "module": "advanced",
@@ -578,7 +744,9 @@
           "load0_mw": 0.0,
           "agc_enabled": false,
           "Ki": 0.0,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         },
         {
           "id": "a2",
@@ -587,7 +755,9 @@
           "load0_mw": 0.0,
           "agc_enabled": false,
           "Ki": 0.0,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         }
       ],
       "units": [
@@ -689,7 +859,9 @@
           "load0_mw": 0.0,
           "agc_enabled": true,
           "Ki": 0.3,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         },
         {
           "id": "a2",
@@ -698,7 +870,9 @@
           "load0_mw": 0.0,
           "agc_enabled": true,
           "Ki": 0.3,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         }
       ],
       "units": [
@@ -802,7 +976,9 @@
           "load0_mw": 150.0,
           "agc_enabled": true,
           "Ki": 7.0,
-          "bias_B_pu": null
+          "bias_B_pu": null,
+          "ufls": [],
+          "uf_trip_hz": null
         }
       ],
       "units": [

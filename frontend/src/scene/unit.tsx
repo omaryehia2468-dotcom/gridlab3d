@@ -60,5 +60,11 @@ export function anchorFor(id: PartId, unit: number) {
 /** Display rotation rate of a unit's rotor (rad/s), from its area's simulated speed deviation. */
 export function unitSpin(ctx: UnitCtx | null) {
   const w = ctx ? live.w[ctx.areaId] ?? 0 : 0;
+  if (live.blackout) return spinRate(w) * Math.exp(-(performance.now() - live.blackoutWall) / 2500); // wall-clock coast-down
+  if (ctx && live.online[ctx.unitId] === false) {
+    // disconnected (A-41): display-only coast-down, the solver no longer models this machine's speed
+    const t0 = live.tripT[ctx.unitId] ?? live.t;
+    return spinRate(w) * Math.exp(-Math.max(0, live.t - t0) / 2.5);
+  }
   return spinRate(w);
 }

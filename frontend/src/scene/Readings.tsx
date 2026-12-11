@@ -77,15 +77,28 @@ export function ReadingTags() {
         return (
           <Tag key={u.id} position={[(GEN.x0 + GEN.x1) / 2, 3.15, bayZ(i) + 0.2]} className="scene-tag--read" occlusion="dim">
             <span className="scene-tag__n">{n > 1 ? `G${i + 1}` : "Generator"}</span>
-            <span className="scene-tag__live">{(live.rpm[u.area_id] ?? 60 * sc.f0_hz).toFixed(1)} rpm</span>
-            <span className="scene-tag__live">{abs ? mw1(P) : `ΔP ${dmw(P - u.p0_mw)}`}</span>
+            {live.online[u.id] === false ? (
+              <span className="scene-tag__live scene-tag__alarm">{live.blackout ? "Disconnected · blackout" : "Tripped · breaker open"}</span>
+            ) : (
+              <>
+                <span className="scene-tag__live">{(live.rpm[u.area_id] ?? 60 * sc.f0_hz).toFixed(1)} rpm</span>
+                <span className="scene-tag__live">{abs ? mw1(P) : `ΔP ${dmw(P - u.p0_mw)}`}</span>
+              </>
+            )}
           </Tag>
         );
       })}
       {sc.areas.map((a, k) => (
         <Tag key={a.id} position={[LOADS.x, 0.35, LOADS.z[2] + 1.0 + bayZ(areaFirst[k])]} className="scene-tag--read" occlusion="dim">
           <span className="scene-tag__n">{a.load0_mw > 0 ? "Demand" : "ΔDemand"}{sc.areas.length > 1 ? ` ${k + 1}` : ""}</span>
-          <span className="scene-tag__live">{a.load0_mw > 0 ? mw1(live.dem[a.id] ?? a.load0_mw) : dmw((live.dem[a.id] ?? 0) - a.load0_mw)}</span>
+          {live.blackout ? (
+            <span className="scene-tag__live scene-tag__alarm">Blackout · 0 MW served</span>
+          ) : (
+            <span className="scene-tag__live">{a.load0_mw > 0 ? mw1(live.dem[a.id] ?? a.load0_mw) : dmw((live.dem[a.id] ?? 0) - a.load0_mw)}</span>
+          )}
+          {!live.blackout && (live.shedMw[a.id] ?? 0) > 0 && (
+            <span className="scene-tag__live scene-tag__alarm">Shed {mw1(live.shedMw[a.id])} · {live.shedBlocks[a.id]} stage{live.shedBlocks[a.id] > 1 ? "s" : ""}</span>
+          )}
         </Tag>
       ))}
     </>

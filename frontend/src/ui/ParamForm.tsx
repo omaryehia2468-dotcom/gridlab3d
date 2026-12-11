@@ -137,6 +137,25 @@ function Rows({ keys, unitIdx, editable, locked = new Map() }: { keys: ParamKey[
   );
 }
 
+/** Under-frequency protection of an area (A-41): load-shedding stages and the generator under-frequency trip. */
+function Protection({ areaIdx, editable }: { areaIdx: number; editable: boolean }) {
+  const sc = useSim((s) => s.scenario);
+  const setUfls = useSim((s) => s.setUfls);
+  const status = useSim((s) => s.status);
+  const a = sc.areas[areaIdx];
+  if (!a) return null;
+  const stages = a.ufls ?? [];
+  const on = stages.length > 0;
+  const list = stages.map((x) => `${x.f_hz} Hz → ${x.shed_mw} MW`).join(" · ");
+  const trip = a.uf_trip_hz != null ? ` Generator under-frequency trip: ${a.uf_trip_hz} Hz (blackout below it).` : "";
+  const note = on ? `Stages: ${list}, each after ${stages[0].delay_s ?? 0.1} s.${trip} Illustrative settings.` : `No load is shed when the frequency falls.${trip}`;
+  if (!editable) return <><OnOff label={`Under-frequency load shedding · ${a.name}`} on={on} /><p className="fsec__note">{note}</p></>;
+  return (
+    <Switch on={on} label={`Under-frequency load shedding · ${a.name}`} note={note}
+      onChange={(v) => status !== "loading" && setupEdit(() => setUfls(areaIdx, v))} />
+  );
+}
+
 /** A controller's on/off state as text (preset view; the switch itself is only in Custom setup). */
 function OnOff({ label, on }: { label: string; on: boolean }) {
   return <p className="onoff">{label}: <b className={on ? "onoff__on" : "onoff__off"}>{on ? "on" : "off"}</b></p>;
@@ -202,6 +221,7 @@ function ComponentPanel({ id, editable }: { id: PartId; editable: boolean }) {
             </p>
           )}
           {id === "load" && twoAreas && <p className="fsec__note">Each area has its own load step: pick a unit of the other area above to see that area's step.</p>}
+          {id === "load" && <Protection areaIdx={ai} editable={false} />}
         </>
       )}
       {editable && (
@@ -248,6 +268,7 @@ function ComponentPanel({ id, editable }: { id: PartId; editable: boolean }) {
           )}
           {id === "tieLine" && <TieStatus wrap={setupEdit} />}
           {id === "load" && twoAreas && <p className="fsec__note">Each area has its own load step: pick a unit of the other area above to edit that area's step.</p>}
+          {id === "load" && <Protection areaIdx={ai} editable />}
         </>
       )}
     </section>

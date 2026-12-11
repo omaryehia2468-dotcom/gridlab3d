@@ -464,6 +464,28 @@
               }
             ],
             "title": "Bias B Pu"
+          },
+          "ufls": {
+            "items": {
+              "$ref": "#/components/schemas/UflsStage"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Ufls",
+            "description": "Under-frequency load-shedding stages, highest pick-up first"
+          },
+          "uf_trip_hz": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf Trip Hz",
+            "description": "Generator under-frequency protection: below this frequency every unit in the area disconnects (blackout). None = not modelled"
           }
         },
         "additionalProperties": false,
@@ -754,6 +776,52 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LoadShed": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "load_shed",
+            "title": "Kind",
+            "default": "load_shed"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "area_id": {
+            "type": "string",
+            "title": "Area Id"
+          },
+          "dP_mw": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Dp Mw",
+            "description": "Load disconnected (MW)"
+          },
+          "stage": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stage"
+          },
+          "t_trigger_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T Trigger S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t_s",
+          "area_id",
+          "dP_mw",
+          "stage",
+          "t_trigger_s"
+        ],
+        "title": "LoadShed",
+        "description": "Load disconnected by an under-frequency load-shedding stage. Created by the solver when the frequency crosses\nthe stage's pick-up value (t_trigger_s); returned so a continued run keeps it."
       },
       "LoadStep": {
         "properties": {
@@ -1177,13 +1245,21 @@
                 },
                 {
                   "$ref": "#/components/schemas/VoltageDisturbance"
+                },
+                {
+                  "$ref": "#/components/schemas/UnitTrip"
+                },
+                {
+                  "$ref": "#/components/schemas/LoadShed"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
+                  "load_shed": "#/components/schemas/LoadShed",
                   "load_step": "#/components/schemas/LoadStep",
                   "ref_step": "#/components/schemas/RefStep",
+                  "unit_trip": "#/components/schemas/UnitTrip",
                   "v_disturbance": "#/components/schemas/VoltageDisturbance",
                   "vref_step": "#/components/schemas/VrefStep"
                 }
@@ -1410,6 +1486,56 @@
             },
             "type": "array",
             "title": "Assumptions"
+          },
+          "triggered_events": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LoadStep"
+                },
+                {
+                  "$ref": "#/components/schemas/RefStep"
+                },
+                {
+                  "$ref": "#/components/schemas/VrefStep"
+                },
+                {
+                  "$ref": "#/components/schemas/VoltageDisturbance"
+                },
+                {
+                  "$ref": "#/components/schemas/UnitTrip"
+                },
+                {
+                  "$ref": "#/components/schemas/LoadShed"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "load_shed": "#/components/schemas/LoadShed",
+                  "load_step": "#/components/schemas/LoadStep",
+                  "ref_step": "#/components/schemas/RefStep",
+                  "unit_trip": "#/components/schemas/UnitTrip",
+                  "v_disturbance": "#/components/schemas/VoltageDisturbance",
+                  "vref_step": "#/components/schemas/VrefStep"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Triggered Events",
+            "description": "Events the protection created during this request (load shedding); add them to the scenario to continue"
+          },
+          "blackout_t_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blackout T S",
+            "description": "Time the generator under-frequency protection acted"
           }
         },
         "additionalProperties": false,
@@ -1658,6 +1784,38 @@
         ],
         "title": "TransferFunction"
       },
+      "UflsStage": {
+        "properties": {
+          "f_hz": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "F Hz",
+            "description": "Pick-up frequency (Hz)"
+          },
+          "shed_mw": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Shed Mw",
+            "description": "Load disconnected by this stage (MW)"
+          },
+          "delay_s": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Delay S",
+            "description": "Relay plus breaker time (s)",
+            "default": 0.1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "f_hz",
+          "shed_mw"
+        ],
+        "title": "UflsStage",
+        "description": "One under-frequency load-shedding stage: when the area frequency falls below f_hz, a relay disconnects\nshed_mw of load after delay_s (relay and breaker time). Settings are illustrative (ASSUMPTIONS A-41)."
+      },
       "Unit": {
         "properties": {
           "id": {
@@ -1803,6 +1961,33 @@
           "over_capability"
         ],
         "title": "UnitSteadyState"
+      },
+      "UnitTrip": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "unit_trip",
+            "title": "Kind",
+            "default": "unit_trip"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "unit_id": {
+            "type": "string",
+            "title": "Unit Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t_s",
+          "unit_id"
+        ],
+        "title": "UnitTrip",
+        "description": "The unit's breaker opens: its output P_0 + \u0394P_m and its inertia leave the area at t_s, and its governor no\nlonger acts. Modelled as the same state vector with the unit decoupled (A-41)."
       },
       "ValidationError": {
         "properties": {

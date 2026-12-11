@@ -19,9 +19,24 @@ export function useSummaryLines(): string[] | null {
   if (!a) return null;
   const m = a.metrics;
   const evs = sc.events ?? [];
-  const freqDist = evs.some((e) => (e.kind === "load_step" || e.kind === "ref_step") && e.dP_mw !== 0) || sc.units.some((u) => (u.dPref_pu ?? 0) !== 0);
+  const trips = evs.flatMap((e) => (e.kind === "unit_trip" ? [e] : []));
+  const freqDist = trips.length > 0 || evs.some((e) => (e.kind === "load_step" || e.kind === "ref_step") && e.dP_mw !== 0) || sc.units.some((u) => (u.dPref_pu ?? 0) !== 0);
   const stable = a.stability === "stable";
   const lines: string[] = [];
+  // protection (A-41): what tripped, what the relays shed, and whether the area blacked out (all from the solver's run)
+  for (const e of trips) {
+    const u = sc.units.find((x) => x.id === e.unit_id);
+    if (u) lines.push(`${u.name} trips at t = ${e.t_s.toFixed(2)} s: its ${u.p0_mw.toFixed(0)} MW and its inertia are lost at once.`);
+  }
+  const sheds = (a.response?.triggered_events ?? []).flatMap((e) => (e.kind === "load_shed" ? [e] : []));
+  if (sheds.length) {
+    const mw = sheds.reduce((x, e) => x + e.dP_mw, 0);
+    lines.push(`Under-frequency relays shed ${mw.toFixed(0)} MW in ${sheds.length} stage${sheds.length > 1 ? "s" : ""}, the first at t = ${sheds[0].t_s.toFixed(2)} s, so the remaining units can hold the frequency.`);
+  }
+  const bt = a.response?.blackout_t_s;
+  if (bt != null) {
+    lines.push(`Blackout at t = ${bt.toFixed(2)} s: the frequency fell below the generator under-frequency trip and the protection disconnected the units. ${sc.areas.some((x) => (x.ufls ?? []).length) ? "The load shedding was not enough to stop the fall." : "Load shedding is off: turn it on under Loads A · B · C to let relays drop load before this point."}`);
+  }
   if (!stable) lines.push(`The frequency control loop is ${a.stability}, so the frequency does not settle and there is no steady state. Change the variables and run again.`);
   if (freqDist) {
     for (const ar of sc.areas) {

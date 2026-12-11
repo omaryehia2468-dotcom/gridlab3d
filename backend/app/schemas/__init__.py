@@ -67,6 +67,14 @@ class Unit(_Strict):
         return self
 
 
+class UflsStage(_Strict):
+    """One under-frequency load-shedding stage: when the area frequency falls below f_hz, a relay disconnects
+    shed_mw of load after delay_s (relay and breaker time). Settings are illustrative (ASSUMPTIONS A-41)."""
+    f_hz: float = Field(gt=0, description="Pick-up frequency (Hz)")
+    shed_mw: float = Field(gt=0, description="Load disconnected by this stage (MW)")
+    delay_s: float = Field(default=0.1, ge=0, le=5, description="Relay plus breaker time (s)")
+
+
 class Area(_Strict):
     id: str
     name: str
@@ -75,6 +83,11 @@ class Area(_Strict):
     agc_enabled: bool = False
     Ki: float = Field(default=0.0, ge=0)
     bias_B_pu: float | None = None
+    ufls: list[UflsStage] = Field(default_factory=list, max_length=6,
+                                  description="Under-frequency load-shedding stages, highest pick-up first")
+    uf_trip_hz: float | None = Field(default=None, gt=0, description=(
+        "Generator under-frequency protection: below this frequency every unit in the area disconnects (blackout). "
+        "None = not modelled"))
 
 
 class TieLine(_Strict):
@@ -144,7 +157,27 @@ class VoltageDisturbance(_Strict):
     dV_pu: float = Field(ge=-0.5, le=0.5)
 
 
-Event = Annotated[Union[LoadStep, RefStep, VrefStep, VoltageDisturbance], Field(discriminator="kind")]
+class UnitTrip(_Strict):
+    """The unit's breaker opens: its output P_0 + ΔP_m and its inertia leave the area at t_s, and its governor no
+    longer acts. Modelled as the same state vector with the unit decoupled (A-41)."""
+    kind: Literal["unit_trip"] = "unit_trip"
+    t_s: float = Field(ge=0)
+    unit_id: str
+
+
+class LoadShed(_Strict):
+    """Load disconnected by an under-frequency load-shedding stage. Created by the solver when the frequency crosses
+    the stage's pick-up value (t_trigger_s); returned so a continued run keeps it."""
+    kind: Literal["load_shed"] = "load_shed"
+    t_s: float = Field(ge=0)
+    area_id: str
+    dP_mw: float = Field(gt=0, description="Load disconnected (MW)")
+    stage: int = Field(ge=0)
+    t_trigger_s: float = Field(ge=0)
+
+
+Event = Annotated[Union[LoadStep, RefStep, VrefStep, VoltageDisturbance, UnitTrip, LoadShed],
+                  Field(discriminator="kind")]
 
 
 class Scenario(_Strict):
@@ -184,11 +217,30 @@ class Scenario(_Strict):
                 raise ValueError("tie line must connect the two areas")
             tie_operating_point(t, self.base_mva)  # raises on missing or inconsistent line data
         for e in self.events:
-            if isinstance(e, LoadStep):
+            if isinstance(e, (LoadStep, LoadShed)):
                 if e.area_id not in area_ids:
                     raise ValueError(f"event references unknown area {e.area_id}")
             elif e.unit_id not in unit_ids:
                 raise ValueError(f"event references unknown unit {e.unit_id}")
+        trips = [e.unit_id for e in self.events if isinstance(e, UnitTrip)]
+        if len(set(trips)) != len(trips):
+            raise ValueError("a unit can trip only once")
+        for a in self.areas:
+            online = [u for u in self.units if u.area_id == a.id and u.id not in trips]
+            if not online:
+                raise ValueError(f"{a.name}: tripping every unit leaves the area without generation")
+            for s in a.ufls:
+                if not s.f_hz < self.f0_hz:
+                    raise ValueError(f"{a.name}: a load-shedding stage must pick up below {self.f0_hz} Hz")
+                if a.uf_trip_hz is not None and not s.f_hz > a.uf_trip_hz:
+                    raise ValueError(f"{a.name}: load shedding must act above the generator under-frequency trip")
+            if a.uf_trip_hz is not None and not a.uf_trip_hz < self.f0_hz:
+                raise ValueError(f"{a.name}: the generator under-frequency trip must be below {self.f0_hz} Hz")
+        for e in self.events:
+            if isinstance(e, LoadShed):
+                area = next(a for a in self.areas if a.id == e.area_id)
+                if e.stage >= len(area.ufls):
+                    raise ValueError(f"load_shed event references stage {e.stage} that {area.name} does not have")
         if self.module == "fundamentals" and (len(self.areas) > 1 or any(a.agc_enabled for a in self.areas)):
             raise ValueError("fundamentals scenarios are single-area, primary control only")
         return self
@@ -235,6 +287,9 @@ class SimulationResult(_Strict):
     avr_stability: dict[str, Stability] = Field(default_factory=dict)
     warnings: list[str]
     assumptions: list[str]
+    triggered_events: list[Event] = Field(default_factory=list, description=(
+        "Events the protection created during this request (load shedding); add them to the scenario to continue"))
+    blackout_t_s: float | None = Field(default=None, description="Time the generator under-frequency protection acted")
 
 
 class TransferFunction(_Strict):

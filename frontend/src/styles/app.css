@@ -978,3 +978,8 @@ p.badge { margin: 0; justify-self: start; font-size: var(--step--1); }
 .sidetabs__b { writing-mode: vertical-rl; transform: rotate(180deg); padding: 14px 8px; border: 1px solid var(--rule); border-right: 0; background: var(--paper); font: inherit; font-size: 13px; letter-spacing: .02em; cursor: pointer; color: var(--ink); }
 .sidetabs__b:hover, .sidetabs__b:focus-visible { background: var(--butter, #f4e7a1); }
 @media (max-width: 900px) { .sidetabs { flex-direction: row; border-left: 0; border-top: 1px solid var(--rule); padding: 6px var(--gutter); } .sidetabs__b { writing-mode: horizontal-tb; transform: none; border: 1px solid var(--rule); padding: 6px 10px; } }
+
+/* v1.5 protection: alarm text in scene tags, the trip control on 02 Run */
+.scene-tag__live.scene-tag__alarm { color: var(--error); }
+.tripchg { display: inline-flex; align-items: center; gap: 6px; }
+.tripchg select { font: inherit; }

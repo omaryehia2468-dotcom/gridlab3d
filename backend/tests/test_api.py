@@ -12,7 +12,7 @@ def test_health():
 
 def test_all_presets_visible_when_unlocked():
     ids = [s["id"] for s in client.get("/api/scenarios").json()]
-    assert ids == ["A", "B", "B-D1.5", "S-LOWR", "S-AVR", "S-4U", "C", "C-AGC", "A-AGC"]
+    assert ids == ["A", "B", "B-D1.5", "S-LOWR", "S-AVR", "S-4U", "S-TRIP", "C", "C-AGC", "A-AGC"]
 
 
 def test_analyze_endpoint_returns_steps_and_poles():
@@ -42,11 +42,11 @@ def test_advanced_can_be_locked_again(monkeypatch):
     monkeypatch.setattr(main, "ADVANCED_ENABLED", False)
     assert client.post("/api/analyze", json=PRESET_C.model_dump(mode="json")).status_code == 403
     assert client.get("/api/scenarios/C").status_code == 404
-    assert [s["id"] for s in client.get("/api/scenarios").json()][-1] == "S-4U"
+    assert [s["id"] for s in client.get("/api/scenarios").json()][-1] == "S-TRIP"
 
 
 def test_supplemental_presets_are_labelled_and_behave():
-    for sid, expect in (("S-LOWR", "unstable"), ("S-AVR", "stable"), ("S-4U", "stable")):
+    for sid, expect in (("S-LOWR", "unstable"), ("S-AVR", "stable"), ("S-4U", "stable"), ("S-TRIP", "stable")):
         sc = client.get(f"/api/scenarios/{sid}").json()
         assert sc["source"].startswith("supplemental")
         body = client.post("/api/analyze", json=sc).json()

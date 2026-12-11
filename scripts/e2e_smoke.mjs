@@ -105,6 +105,22 @@ const CHECKS = [
     document.querySelector('.rungraphs').scrollIntoView(); await wait(400);
     const graphs = !!document.querySelector('.rungraphs .resp');
     return { ok: modes === 0 && ev === 2 && fEnd < 59.2 && lockedInputs === 0 && openInputs > 0 && graphs, detail: { modes, ev, fEnd, lockedInputs, openInputs, graphs } }; })()`],
+  ["trip_and_load_shedding", 1440, 900, "#lab/run", 6000, false, false, `(async () => { ${G}
+    S.getState().loadPreset("S-TRIP"); L.getState().setCustom(false); L.getState().select(null); await wait(600);
+    S.getState().setSpeed(8); S.getState().play(); ${until("S.getState().t > 3", 30000)}
+    S.getState().pause(); await wait(500);
+    const sheds = (S.getState().scenario.events || []).filter(e => e.kind === "load_shed").length;
+    const tripped = [...document.querySelectorAll('.scene-tag__alarm')].some(e => e.textContent.includes("Tripped"));
+    const shedTag = [...document.querySelectorAll('.scene-tag__alarm')].some(e => e.textContent.startsWith("Shed 300"));
+    const tripCtl = !!document.querySelector('.tripchg button');
+    S.getState().reset(); S.getState().setUfls(0, false); await wait(300); S.getState().play();
+    ${until("S.getState().blackoutT != null", 30000)}
+    const bt = S.getState().blackoutT, stop = S.getState().stopReason || "";
+    S.getState().seek(bt); await wait(600);
+    const chip = [...document.querySelectorAll('.instr .badge')].some(b => b.textContent === "blackout");
+    S.getState().loadPreset("A"); await wait(300);
+    return { ok: sheds === 3 && tripped && shedTag && tripCtl && bt > 1 && bt < 3 && stop.includes("blackout") && chip,
+      detail: { sheds, tripped, shedTag, tripCtl, bt, chip } }; })()`],
   ["add_and_remove_units", 1440, 900, "#lab/setup", 3000, false, false, `(async () => { ${G}
     S.getState().loadPreset("B"); await wait(500); const n0 = S.getState().scenario.units.length;
     for (let i = 0; i < 4; i++) S.getState().addUnit(0); await wait(600); const n6 = S.getState().scenario.units.length;

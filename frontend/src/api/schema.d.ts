@@ -219,6 +219,16 @@ export interface components {
             Ki: number;
             /** Bias B Pu */
             bias_B_pu?: number | null;
+            /**
+             * Ufls
+             * @description Under-frequency load-shedding stages, highest pick-up first
+             */
+            ufls?: components["schemas"]["UflsStage"][];
+            /**
+             * Uf Trip Hz
+             * @description Generator under-frequency protection: below this frequency every unit in the area disconnects (blackout). None = not modelled
+             */
+            uf_trip_hz?: number | null;
         };
         /** AreaSteadyState */
         AreaSteadyState: {
@@ -355,6 +365,31 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * LoadShed
+         * @description Load disconnected by an under-frequency load-shedding stage. Created by the solver when the frequency crosses
+         *     the stage's pick-up value (t_trigger_s); returned so a continued run keeps it.
+         */
+        LoadShed: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "load_shed";
+            /** T S */
+            t_s: number;
+            /** Area Id */
+            area_id: string;
+            /**
+             * Dp Mw
+             * @description Load disconnected (MW)
+             */
+            dP_mw: number;
+            /** Stage */
+            stage: number;
+            /** T Trigger S */
+            t_trigger_s: number;
+        };
         /** LoadStep */
         LoadStep: {
             /**
@@ -489,7 +524,7 @@ export interface components {
             /** Tie Lines */
             tie_lines?: components["schemas"]["TieLine"][];
             /** Events */
-            events?: (components["schemas"]["LoadStep"] | components["schemas"]["RefStep"] | components["schemas"]["VrefStep"] | components["schemas"]["VoltageDisturbance"])[];
+            events?: (components["schemas"]["LoadStep"] | components["schemas"]["RefStep"] | components["schemas"]["VrefStep"] | components["schemas"]["VoltageDisturbance"] | components["schemas"]["UnitTrip"] | components["schemas"]["LoadShed"])[];
             /**
              * Response Units
              * @default pu
@@ -581,6 +616,16 @@ export interface components {
             warnings: string[];
             /** Assumptions */
             assumptions: string[];
+            /**
+             * Triggered Events
+             * @description Events the protection created during this request (load shedding); add them to the scenario to continue
+             */
+            triggered_events?: (components["schemas"]["LoadStep"] | components["schemas"]["RefStep"] | components["schemas"]["VrefStep"] | components["schemas"]["VoltageDisturbance"] | components["schemas"]["UnitTrip"] | components["schemas"]["LoadShed"])[];
+            /**
+             * Blackout T S
+             * @description Time the generator under-frequency protection acted
+             */
+            blackout_t_s?: number | null;
         };
         /** SteadyState */
         SteadyState: {
@@ -687,6 +732,29 @@ export interface components {
              */
             note: string;
         };
+        /**
+         * UflsStage
+         * @description One under-frequency load-shedding stage: when the area frequency falls below f_hz, a relay disconnects
+         *     shed_mw of load after delay_s (relay and breaker time). Settings are illustrative (ASSUMPTIONS A-41).
+         */
+        UflsStage: {
+            /**
+             * F Hz
+             * @description Pick-up frequency (Hz)
+             */
+            f_hz: number;
+            /**
+             * Shed Mw
+             * @description Load disconnected by this stage (MW)
+             */
+            shed_mw: number;
+            /**
+             * Delay S
+             * @description Relay plus breaker time (s)
+             * @default 0.1
+             */
+            delay_s: number;
+        };
         /** Unit */
         Unit: {
             /** Id */
@@ -758,6 +826,22 @@ export interface components {
             P_mw: number;
             /** Over Capability */
             over_capability: boolean;
+        };
+        /**
+         * UnitTrip
+         * @description The unit's breaker opens: its output P_0 + ΔP_m and its inertia leave the area at t_s, and its governor no
+         *     longer acts. Modelled as the same state vector with the unit decoupled (A-41).
+         */
+        UnitTrip: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "unit_trip";
+            /** T S */
+            t_s: number;
+            /** Unit Id */
+            unit_id: string;
         };
         /** ValidationError */
         ValidationError: {

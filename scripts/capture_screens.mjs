@@ -189,7 +189,15 @@ const AGC_RESULTS = PRESET_RESULTS("C-AGC");
 const LEARN_CH = `(async () => { ${G} await wait(1500); for (let i = 0; i < 40 && !document.querySelector('.ex__list button'); i++) await wait(250);
   ${BTN(".ex__list button", "C3")} await wait(400); ${BTN(".ex__nav button", "Load")} await wait(800);
   L.getState().setCustom(true); S.getState().setUnit(1, { R_pu_own: 0.05 }); await wait(600); ${BTN(".ex__nav button", "Check")} await wait(3000); })()`;
+/* v1.5 generator trip: S-TRIP played past the load shedding (loads in view), then the same run without shedding */
+const TRIP_AT = (t, ufls, part) => `(async () => { ${G} S.getState().loadPreset("S-TRIP"); L.getState().setCustom(false); await wait(800);
+  ${ufls ? "" : "S.getState().setUfls(0, false); await wait(300);"} S.getState().play();
+  for (let i = 0; i < 100 && S.getState().samples.t.length < 2; i++) await wait(100);
+  S.getState().pause(); S.getState().seek(Math.min(${t}, S.getState().samples.t.at(-1))); ${part ? `L.getState().select("${part}");` : "L.getState().select(null);"} await wait(4000); return 1; })()`;
 const UI_SHOTS = [
+  ["ui_21_trip_station_1440x900", 1440, 900, "#lab/run", 9000, false, TRIP_AT(6, true, null)],
+  ["ui_22_trip_loads_shed_1440x900", 1440, 900, "#lab/run", 9000, false, TRIP_AT(6, true, "load")],
+  ["ui_23_trip_blackout_1440x900", 1440, 900, "#lab/run", 9000, false, TRIP_AT(5, false, null)],
   ["ui_00_setup_preset_1440x900", 1440, 900, "#lab/setup", 3000, false, SETUP_PRESET],
   ["ui_01_setup_1440x900", 1440, 900, "#lab/setup", 3000, false, SETUP_R],
   ["ui_14_run_values_1440x900", 1440, 900, "#lab/run", 9000, false, RUN_STEP()],

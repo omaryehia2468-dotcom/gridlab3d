@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useLab } from "../state/store";
-import { useSim } from "../sim/store";
+import { canTrip, useSim } from "../sim/store";
 import { Instruments } from "../ui/Instruments";
 import { Transport } from "../ui/Transport";
 import { PartPopover } from "../ui/PartPopover";
@@ -25,7 +25,7 @@ function LoadChange() {
   const a = sc.areas[Math.min(area, sc.areas.length - 1)];
   const v = Number(mw);
   const ok = has && !stopReason && Number.isFinite(v) && Math.abs(v) >= 1 && Math.abs(v) <= 1000;
-  const why = !has ? "Press Run first; the load step at t = 0 is in Change values" : stopReason ? "The run stopped at the validity bound: Reset first" : "";
+  const why = !has ? "Press Run first; the load step at t = 0 is in Change values" : stopReason ? "The run has stopped: Reset first" : "";
   return (
     <form className="loadchg" onSubmit={(e) => { e.preventDefault(); if (ok) disturbLoad(a.id, v); }} title={why}>
       <span className="loadchg__k">Load change</span>
@@ -37,6 +37,29 @@ function LoadChange() {
         </select>
       )}
       <button className="btn" type="submit" disabled={!ok}>Apply now</button>
+    </form>
+  );
+}
+
+/** Mid-run generator trip (A-41): open one unit's breaker at the playhead. Shown when an area has two or more units. */
+function TripUnit() {
+  const sc = useSim((s) => s.scenario);
+  const has = useSim((s) => s.samples.t.length > 0);
+  const stopReason = useSim((s) => s.stopReason);
+  const tripUnit = useSim((s) => s.tripUnit);
+  const options = sc.units.filter((u) => canTrip(sc, u.id));
+  const [pick, setPick] = useState<string>("");
+  if (!sc.areas.some((a) => sc.units.filter((u) => u.area_id === a.id).length > 1)) return null;
+  const id = options.some((u) => u.id === pick) ? pick : options[options.length - 1]?.id ?? "";
+  const ok = has && !stopReason && !!id;
+  const why = !has ? "Press Run first" : stopReason ? "The run has stopped: Reset first" : !id ? "Each area must keep one unit online" : "";
+  return (
+    <form className="loadchg tripchg" onSubmit={(e) => { e.preventDefault(); if (ok) tripUnit(id); }} title={why}>
+      <span className="loadchg__k">Generator trip</span>
+      <select value={id} onChange={(e) => setPick(e.target.value)} aria-label="Unit to trip" disabled={!options.length}>
+        {options.map((u) => <option key={u.id} value={u.id}>{u.name} ({Math.round(u.p0_mw)} MW)</option>)}
+      </select>
+      <button className="btn" type="submit" disabled={!ok}>Trip now</button>
     </form>
   );
 }
@@ -138,7 +161,7 @@ export function RunPage({ onReady }: { onReady: () => void }) {
     if (foot) ro.observe(foot);
     return () => ro.disconnect();
   }, []);
-  const doneText = status === "ended" ? "Run complete" : "The response has settled";
+  const doneText = stopReason ? "The run stopped" : status === "ended" ? "Run complete" : "The response has settled";
 
   return (
     <div ref={page} className={`page page--run${sheet !== "none" ? " has-sheet" : ""}`}>
@@ -223,6 +246,7 @@ export function RunPage({ onReady }: { onReady: () => void }) {
           <span className="no">N°02</span>
           <Transport />
           <LoadChange />
+          <TripUnit />
         </div>
       </div>
     </div>

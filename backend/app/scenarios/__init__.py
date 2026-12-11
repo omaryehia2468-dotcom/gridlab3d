@@ -1,7 +1,7 @@
 """Scenario presets as data only (no results stored here). Values transcribed from the lecture; see SOURCE_AUDIT."""
 from __future__ import annotations
 
-from app.schemas import Area, LoadStep, Scenario, TieLine, Unit, VrefStep
+from app.schemas import Area, LoadStep, Scenario, TieLine, UflsStage, Unit, UnitTrip, VrefStep
 
 PRESET_A = Scenario(
     id="A", title="Isolated power station", module="fundamentals",
@@ -73,7 +73,27 @@ PRESET_S_4U = Scenario(
     response_units="Hz", assumptions=["A-01", "A-06", "A-29"],
 )
 
-FUNDAMENTALS = [PRESET_A, PRESET_B, PRESET_B_D15, PRESET_S_UNSTABLE, PRESET_S_AVR, PRESET_S_4U]
+# ---- v1.5: generator trip with under-frequency protection (A-41). Settings and machine data are illustrative. ----
+PRESET_S_TRIP = Scenario(
+    id="S-TRIP", title="Generator trip and load shedding", module="fundamentals",
+    source="supplemental (illustrative: the course gives no protection settings)", f0_hz=60, base_mva=1000,
+    areas=[Area(id="a1", name="Single area", D_pu=1.0, load0_mw=1000,
+                ufls=[UflsStage(f_hz=59.3, shed_mw=100), UflsStage(f_hz=59.0, shed_mw=100),
+                      UflsStage(f_hz=58.7, shed_mw=100)],
+                uf_trip_hz=57.5)],
+    units=[
+        Unit(id="g1", name="Unit 1", area_id="a1", rating_mva=400, p_max_mw=380, p0_mw=250, R_pu_own=0.05, H_s=5,
+             Tg_s=0.2, Tt_s=0.5, illustrative=["rating_mva", "p_max_mw", "p0_mw", "H_s", "Tg_s", "Tt_s"]),
+        Unit(id="g2", name="Unit 2", area_id="a1", rating_mva=400, p_max_mw=380, p0_mw=250, R_pu_own=0.05, H_s=5,
+             Tg_s=0.2, Tt_s=0.5, illustrative=["rating_mva", "p_max_mw", "p0_mw", "H_s", "Tg_s", "Tt_s"]),
+        Unit(id="g3", name="Unit 3", area_id="a1", rating_mva=600, p_max_mw=570, p0_mw=500, R_pu_own=0.05, H_s=5,
+             Tg_s=0.2, Tt_s=0.5, illustrative=["rating_mva", "p_max_mw", "p0_mw", "H_s", "Tg_s", "Tt_s"]),
+    ],
+    events=[UnitTrip(t_s=1.0, unit_id="g3")],
+    response_units="Hz", assumptions=["A-29", "A-41"],
+)
+
+FUNDAMENTALS = [PRESET_A, PRESET_B, PRESET_B_D15, PRESET_S_UNSTABLE, PRESET_S_AVR, PRESET_S_4U, PRESET_S_TRIP]
 # ---- Advanced supplemental presets (M5). The lecture gives no K_I values; these gains are illustrative and the
 # solver confirms each loop is stable (tests). ----
 PRESET_A_AGC = PRESET_A.model_copy(update={

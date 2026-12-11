@@ -16,6 +16,7 @@ export function Instruments() {
   const dem0 = sc.areas.reduce((a, x) => a + x.load0_mw, 0);
   const over = has && sc.units.some((x) => (v(`P_mw.${x.id}`) ?? 0) > x.p_max_mw + 1e-6);
   const stab = analysis?.stability ?? "…";
+  const blackout = useSim((x) => x.blackoutT != null && x.t >= x.blackoutT - 1e-9);
   return (
     <dl className="instr" aria-label="Live instruments">
       {sc.areas.map((a, i) => {
@@ -33,15 +34,15 @@ export function Instruments() {
       </div>
       <div className="instr__i">
         <dt>Generation</dt>
-        <dd><b>{(v("gen_total_mw") ?? gen0).toFixed(1)}</b> MW</dd>
+        <dd><b>{blackout ? "0.0" : (v("gen_total_mw") ?? gen0).toFixed(1)}</b> MW</dd>
       </div>
       <div className="instr__i">
         <dt>Demand</dt>
-        <dd><b>{(v("demand_mw") ?? dem0).toFixed(1)}</b> MW</dd>
+        <dd><b>{blackout ? "0.0" : (v("demand_mw") ?? dem0).toFixed(1)}</b> MW</dd>
       </div>
       <div className="instr__i">
         <dt>Loop</dt>
-        <dd><span className={`badge badge--${analysis ? stab : "pending"}`}>{stab}</span>{over && <span className="badge badge--warn" title="A unit exceeds its MW capability; the linear model does not saturate">over capability</span>}</dd>
+        <dd>{!blackout && <span className={`badge badge--${analysis ? stab : "pending"}`}>{stab}</span>}{blackout && <span className="badge badge--unstable" title="The generator under-frequency protection disconnected the units">blackout</span>}{over && !blackout && <span className="badge badge--warn" title="A unit exceeds its MW capability; the linear model does not saturate">over capability</span>}</dd>
       </div>
     </dl>
   );

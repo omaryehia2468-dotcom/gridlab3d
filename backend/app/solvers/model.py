@@ -14,6 +14,11 @@ the scenario's common base S_B; w = Δf/f0.
 AVR per unit (provisional, A-07), states (Va, Vf, Vt, Vs):
   Ta dVa = Ka (Vref − Vs) − Va;  Te dVf = Ke Va − Vf;  Tv dVt = Kg (Vf − Vd) − Vt;  Ts dVs = Ks Vt − Vs
 The LFC and AVR blocks are decoupled (lecture p.2), so A is block diagonal.
+
+Generator trip (A-41): the state vector is kept, so a run can continue across the trip. A tripped unit is decoupled:
+its ΔP_m no longer enters the area's swing equation, its inertia leaves H_a, its governor loses the speed, AGC and
+reference inputs (so its own states decay to zero, unseen), and its pre-trip output P_0 appears as a step in the area's
+power balance (input_at). β and the AGC participation factors cover the units still online.
 """
 from __future__ import annotations
 
@@ -54,11 +59,12 @@ class LinearModel:
         return self.A[i : i + 4, i : i + 4]
 
 
-def participation(sc: Scenario) -> dict[str, float]:
-    """Normalised AGC participation per area. Explicit factors are normalised; missing ones follow ratings."""
-    out: dict[str, float] = {}
+def participation(sc: Scenario, tripped: frozenset[str] = frozenset()) -> dict[str, float]:
+    """Normalised AGC participation per area. Explicit factors are normalised; missing ones follow ratings.
+    Tripped units take no part (factor 0)."""
+    out: dict[str, float] = {u: 0.0 for u in tripped}
     for a in sc.areas:
-        units = [u for u in sc.units if u.area_id == a.id]
+        units = [u for u in sc.units if u.area_id == a.id and u.id not in tripped]
         if all(u.participation is not None for u in units) and sum(u.participation for u in units) > 0:
             raw = {u.id: float(u.participation) for u in units}
         else:
@@ -68,7 +74,7 @@ def participation(sc: Scenario) -> dict[str, float]:
     return out
 
 
-def build(sc: Scenario) -> LinearModel:
+def build(sc: Scenario, tripped: frozenset[str] = frozenset()) -> LinearModel:
     SB = sc.base_mva
     areas = [a.id for a in sc.areas]
     two = len(areas) == 2
@@ -96,11 +102,12 @@ def build(sc: Scenario) -> LinearModel:
     B = np.zeros((n, m))
 
     R_B = {u.id: u.R_pu_own * SB / u.rating_mva for u in sc.units}
-    H_a = {a: sum(u.H_s * u.rating_mva / SB for u in sc.units if u.area_id == a) for a in areas}
+    online = [u for u in sc.units if u.id not in tripped]
+    H_a = {a: sum(u.H_s * u.rating_mva / SB for u in online if u.area_id == a) for a in areas}
     D = {a.id: a.D_pu for a in sc.areas}
-    beta = {a: D[a] + sum(1 / R_B[u.id] for u in sc.units if u.area_id == a and u.primary_control) for a in areas}
+    beta = {a: D[a] + sum(1 / R_B[u.id] for u in online if u.area_id == a and u.primary_control) for a in areas}
     bias = {a.id: (a.bias_B_pu if a.bias_B_pu is not None else beta[a.id]) for a in sc.areas}
-    alpha = participation(sc)
+    alpha = participation(sc, tripped)
 
     tie_coeff = None
     notes: list[str] = []
@@ -117,12 +124,14 @@ def build(sc: Scenario) -> LinearModel:
 
     for u in sc.units:
         pv, pm, w = ix[f"{u.id}.Pv"], ix[f"{u.id}.Pm"], ix[f"{u.area_id}.w"]
+        off = u.id in tripped
         A[pv, pv] = -1 / u.Tg_s
-        if u.primary_control:
+        if u.primary_control and not off:
             A[pv, w] = -1 / (R_B[u.id] * u.Tg_s)
-        B[pv, iu[f"{u.id}.Pref"]] = 1 / u.Tg_s
+        if not off:
+            B[pv, iu[f"{u.id}.Pref"]] = 1 / u.Tg_s
         area = next(a for a in sc.areas if a.id == u.area_id)
-        if area.agc_enabled:
+        if area.agc_enabled and not off:
             A[pv, ix[f"{area.id}.z"]] = alpha[u.id] / u.Tg_s
         A[pm, pv] = 1 / u.Tt_s
         A[pm, pm] = -1 / u.Tt_s
@@ -130,7 +139,7 @@ def build(sc: Scenario) -> LinearModel:
     for k, a in enumerate(sc.areas):
         w = ix[f"{a.id}.w"]
         M = 2 * H_a[a.id]
-        for u in sc.units:
+        for u in online:
             if u.area_id == a.id:
                 A[w, ix[f"{u.id}.Pm"]] = 1 / M
         A[w, w] = -a.D_pu / M
@@ -168,13 +177,18 @@ def build(sc: Scenario) -> LinearModel:
     return LinearModel(sc, A, B, names, inputs, n_lfc, ix, iu, R_B, H_a, beta, bias, alpha, tie_coeff, notes)
 
 
-def input_at(model: LinearModel, t: float, tol: float = 1e-9) -> np.ndarray:
+def tripped_at(events, t: float, tol: float = 1e-9) -> frozenset[str]:
+    """Units whose breaker has opened by time t."""
+    return frozenset(e.unit_id for e in events if e.kind == "unit_trip" and e.t_s <= t + tol)
+
+
+def input_at(model: LinearModel, t: float, tol: float = 1e-9, events=None) -> np.ndarray:
     """Input vector at time t: the sum of all events with t_e ≤ t (plus each unit's constant dPref_pu)."""
     sc = model.sc
     u = np.zeros(len(model.input_names))
     for un in sc.units:
         u[model.iu[f"{un.id}.Pref"]] += un.dPref_pu
-    for e in sc.events:
+    for e in (sc.events if events is None else events):
         if e.t_s <= t + tol:
             u += event_vector(model, e)
     return u
@@ -191,4 +205,11 @@ def event_vector(model: LinearModel, e) -> np.ndarray:
         u[model.iu[f"{e.unit_id}.Vref"]] = e.dV_pu
     elif e.kind == "v_disturbance":
         u[model.iu[f"{e.unit_id}.Vd"]] = e.dV_pu
+    elif e.kind == "unit_trip":
+        # the lost pre-trip dispatch appears as a power deficit in the area; the lost ΔP_m follows from the
+        # decoupled column of A (build with tripped)
+        un = next(x for x in model.sc.units if x.id == e.unit_id)
+        u[model.iu[f"{un.area_id}.PL"]] = un.p0_mw / SB
+    elif e.kind == "load_shed":
+        u[model.iu[f"{e.area_id}.PL"]] = -e.dP_mw / SB
     return u

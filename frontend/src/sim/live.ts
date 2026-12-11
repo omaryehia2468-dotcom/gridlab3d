@@ -18,6 +18,13 @@ export const live = {
   P: {} as Record<string, number>,     // unit → electrical/mechanical output P_m (MW)
   p12tot: 0,                           // tie flow, scheduled + deviation (MW, + = area 1 → 2)
   d12: 0,                              // tie angle δ12 (deg); the change from schedule when P_s is given
+  // protection (A-41): breaker state per unit, load blocks shed per area, blackout
+  online: {} as Record<string, boolean>,
+  tripT: {} as Record<string, number>, // unit → trip time (s), for the coast-down of the display rotor
+  shedBlocks: {} as Record<string, number>,
+  shedMw: {} as Record<string, number>,
+  blackout: false,
+  blackoutWall: 0,                     // performance.now() when the blackout was first shown (display coast-down)
 };
 
 export function refreshLive() {
@@ -36,6 +43,20 @@ export function refreshLive() {
     live.pm[u.id] = has ? valueAt(s.samples, `dPm_mw.${u.id}`, s.t) ?? 0 : 0;
     live.dvt[u.id] = has ? valueAt(s.samples, `dVt_pu.${u.id}`, s.t) ?? 0 : 0;
     live.P[u.id] = has ? valueAt(s.samples, `P_mw.${u.id}`, s.t) ?? u.p0_mw : u.p0_mw;
+  }
+  const evs = s.scenario.events ?? [];
+  const bo = s.blackoutT != null && s.t >= s.blackoutT - 1e-9;
+  if (bo && !live.blackout) live.blackoutWall = performance.now();
+  live.blackout = bo;
+  for (const u of s.scenario.units) {
+    const trip = evs.find((e) => e.kind === "unit_trip" && e.unit_id === u.id);
+    live.online[u.id] = !live.blackout && !(has && trip && s.t >= trip.t_s - 1e-9);
+    if (trip) live.tripT[u.id] = trip.t_s; else delete live.tripT[u.id];
+  }
+  for (const a of s.scenario.areas) {
+    const shed = has ? evs.filter((e) => e.kind === "load_shed" && e.area_id === a.id && s.t >= e.t_s - 1e-9) : [];
+    live.shedBlocks[a.id] = shed.length;
+    live.shedMw[a.id] = shed.reduce((m, e) => m + ("dP_mw" in e ? e.dP_mw : 0), 0);
   }
   live.p12 = has ? valueAt(s.samples, "p12_mw", s.t) ?? 0 : 0;
   const t0 = s.scenario.tie_lines?.[0];

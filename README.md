@@ -11,6 +11,7 @@ nothing.
 
 - **Fundamentals:** isolated station, several units in parallel, droop, load damping, AVR.
 - **Advanced:** AGC, two interconnected areas, tie line, area control error with frequency bias.
+- **Generator trip and blackout:** trip a unit mid-run and watch under-frequency relays shed load (the 3D loads go dark) or, with shedding off, the area black out (preset S-TRIP; protection settings illustrative).
 - **Lab steps:** 01 Setup → 02 Run → 03 Analysis → 04 Learn (worked examples explained step by step, solver-checked challenges).
 - Labelled honestly in the app: the AVR model is provisional, AGC gains are illustrative, and the tie-line transient convention is unverified.
 
@@ -33,9 +34,9 @@ Then open http://127.0.0.1:5173 (API on port 8000, app on port 5173).
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `cd backend; .venv\Scripts\python -m pytest -q` | 119 passed |
+| Backend tests | `cd backend; .venv\Scripts\python -m pytest -q` | 128 passed |
 | Independent targets (SymPy, does not import the solver) | `backend\.venv\Scripts\python scripts\verify_class_exercises.py` | 43/43 |
-| End-to-end, headless Microsoft Edge (servers running) | `node scripts\e2e_smoke.mjs` | 19/19 |
+| End-to-end, headless Microsoft Edge (servers running) | `node scripts\e2e_smoke.mjs` | 20/20 |
 | MATLAB cross-check (Control System Toolbox) | `backend\.venv\Scripts\python scripts\export_matlab_reference.py`, then run `matlab/gridlab_verify.m` in MATLAB | 105/105 agree |
 
 The MATLAB script rebuilds every preset from its block diagram (`tf`, `connect`, `lsim`) and compares poles, steady states, nadirs, the critical gain and every simulated curve with the solver and with the course values. It writes `matlab/results/` (comparison table, log and one figure per preset).
