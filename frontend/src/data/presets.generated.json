@@ -1,0 +1,857 @@
+{
+  "_generated_by": "scripts/export_contracts.py",
+  "presets": [
+    {
+      "id": "A",
+      "title": "Isolated power station",
+      "module": "fundamentals",
+      "source": "06 Power Systems Control.pdf pp.10-14 (printed 10-11)",
+      "f0_hz": 60,
+      "base_mva": 250.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Isolated area",
+          "D_pu": 0.8,
+          "load0_mw": 150.0,
+          "agc_enabled": false,
+          "Ki": 0.0,
+          "bias_B_pu": null
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Unit 1",
+          "area_id": "a1",
+          "rating_mva": 250.0,
+          "p_max_mw": 250.0,
+          "p0_mw": 150.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "p0_mw"
+          ]
+        }
+      ],
+      "tie_lines": [],
+      "events": [
+        {
+          "kind": "load_step",
+          "t_s": 0.0,
+          "area_id": "a1",
+          "dP_mw": 50.0
+        }
+      ],
+      "response_units": "Hz",
+      "assumptions": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-06",
+        "A-10"
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Two generators in parallel",
+      "module": "fundamentals",
+      "source": "06 Power Systems Control.pdf pp.15, 18-19 (printed 12-14)",
+      "f0_hz": 60,
+      "base_mva": 1000.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Single area",
+          "D_pu": 0.0,
+          "load0_mw": 900.0,
+          "agc_enabled": false,
+          "Ki": 0.0,
+          "bias_B_pu": null
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Unit 1",
+          "area_id": "a1",
+          "rating_mva": 600.0,
+          "p_max_mw": 600.0,
+          "p0_mw": 500.0,
+          "R_pu_own": 0.06,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "H_s",
+            "Tg_s",
+            "Tt_s",
+            "p_max_mw"
+          ]
+        },
+        {
+          "id": "g2",
+          "name": "Unit 2",
+          "area_id": "a1",
+          "rating_mva": 500.0,
+          "p_max_mw": 500.0,
+          "p0_mw": 400.0,
+          "R_pu_own": 0.04,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "H_s",
+            "Tg_s",
+            "Tt_s",
+            "p_max_mw"
+          ]
+        }
+      ],
+      "tie_lines": [],
+      "events": [
+        {
+          "kind": "load_step",
+          "t_s": 0.0,
+          "area_id": "a1",
+          "dP_mw": 90.0
+        }
+      ],
+      "response_units": "pu",
+      "assumptions": [
+        "A-01",
+        "A-04",
+        "A-05",
+        "A-06"
+      ]
+    },
+    {
+      "id": "B-D1.5",
+      "title": "Two generators in parallel, L = 1.5",
+      "module": "fundamentals",
+      "source": "06 Power Systems Control.pdf pp.15, 18-19 (printed 12-14)",
+      "f0_hz": 60,
+      "base_mva": 1000.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Single area",
+          "D_pu": 1.5,
+          "load0_mw": 900.0,
+          "agc_enabled": false,
+          "Ki": 0.0,
+          "bias_B_pu": null
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Unit 1",
+          "area_id": "a1",
+          "rating_mva": 600.0,
+          "p_max_mw": 600.0,
+          "p0_mw": 500.0,
+          "R_pu_own": 0.06,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "H_s",
+            "Tg_s",
+            "Tt_s",
+            "p_max_mw"
+          ]
+        },
+        {
+          "id": "g2",
+          "name": "Unit 2",
+          "area_id": "a1",
+          "rating_mva": 500.0,
+          "p_max_mw": 500.0,
+          "p0_mw": 400.0,
+          "R_pu_own": 0.04,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "H_s",
+            "Tg_s",
+            "Tt_s",
+            "p_max_mw"
+          ]
+        }
+      ],
+      "tie_lines": [],
+      "events": [
+        {
+          "kind": "load_step",
+          "t_s": 0.0,
+          "area_id": "a1",
+          "dP_mw": 90.0
+        }
+      ],
+      "response_units": "pu",
+      "assumptions": [
+        "A-01",
+        "A-04",
+        "A-05",
+        "A-06"
+      ]
+    },
+    {
+      "id": "S-LOWR",
+      "title": "Low droop: R = 0.01 pu (unstable)",
+      "module": "fundamentals",
+      "source": "supplemental (illustrative variation, not a lecture example)",
+      "f0_hz": 60,
+      "base_mva": 250.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Isolated area",
+          "D_pu": 0.8,
+          "load0_mw": 150.0,
+          "agc_enabled": false,
+          "Ki": 0.0,
+          "bias_B_pu": null
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Unit 1",
+          "area_id": "a1",
+          "rating_mva": 250.0,
+          "p_max_mw": 250.0,
+          "p0_mw": 150.0,
+          "R_pu_own": 0.01,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "p0_mw",
+            "R_pu_own"
+          ]
+        }
+      ],
+      "tie_lines": [],
+      "events": [
+        {
+          "kind": "load_step",
+          "t_s": 0.0,
+          "area_id": "a1",
+          "dP_mw": 50.0
+        }
+      ],
+      "response_units": "Hz",
+      "assumptions": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-06",
+        "A-10",
+        "A-29"
+      ]
+    },
+    {
+      "id": "S-AVR",
+      "title": "AVR reference step, +0.05 pu",
+      "module": "fundamentals",
+      "source": "supplemental (illustrative variation, not a lecture example)",
+      "f0_hz": 60,
+      "base_mva": 250.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Isolated area",
+          "D_pu": 0.8,
+          "load0_mw": 150.0,
+          "agc_enabled": false,
+          "Ki": 0.0,
+          "bias_B_pu": null
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Unit 1",
+          "area_id": "a1",
+          "rating_mva": 250.0,
+          "p_max_mw": 250.0,
+          "p0_mw": 150.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "p0_mw"
+          ]
+        }
+      ],
+      "tie_lines": [],
+      "events": [
+        {
+          "kind": "vref_step",
+          "t_s": 0.0,
+          "unit_id": "g1",
+          "dV_pu": 0.05
+        }
+      ],
+      "response_units": "Hz",
+      "assumptions": [
+        "A-07",
+        "A-29"
+      ]
+    },
+    {
+      "id": "S-4U",
+      "title": "Four 250 MVA units sharing a load step",
+      "module": "fundamentals",
+      "source": "supplemental (illustrative variation, not a lecture example)",
+      "f0_hz": 60,
+      "base_mva": 1000.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Single area",
+          "D_pu": 0.8,
+          "load0_mw": 600.0,
+          "agc_enabled": false,
+          "Ki": 0.0,
+          "bias_B_pu": null
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Unit 1",
+          "area_id": "a1",
+          "rating_mva": 250.0,
+          "p_max_mw": 250.0,
+          "p0_mw": 150.0,
+          "R_pu_own": 0.04,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "p0_mw",
+            "R_pu_own",
+            "rating_mva"
+          ]
+        },
+        {
+          "id": "g2",
+          "name": "Unit 2",
+          "area_id": "a1",
+          "rating_mva": 250.0,
+          "p_max_mw": 250.0,
+          "p0_mw": 150.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "p0_mw",
+            "R_pu_own",
+            "rating_mva"
+          ]
+        },
+        {
+          "id": "g3",
+          "name": "Unit 3",
+          "area_id": "a1",
+          "rating_mva": 250.0,
+          "p_max_mw": 250.0,
+          "p0_mw": 150.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "p0_mw",
+            "R_pu_own",
+            "rating_mva"
+          ]
+        },
+        {
+          "id": "g4",
+          "name": "Unit 4",
+          "area_id": "a1",
+          "rating_mva": 250.0,
+          "p_max_mw": 250.0,
+          "p0_mw": 150.0,
+          "R_pu_own": 0.06,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "p0_mw",
+            "R_pu_own",
+            "rating_mva"
+          ]
+        }
+      ],
+      "tie_lines": [],
+      "events": [
+        {
+          "kind": "load_step",
+          "t_s": 0.0,
+          "area_id": "a1",
+          "dP_mw": 100.0
+        }
+      ],
+      "response_units": "Hz",
+      "assumptions": [
+        "A-01",
+        "A-06",
+        "A-29"
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Two-area interconnection, primary control",
+      "module": "advanced",
+      "source": "06 Power Systems Control.pdf p.25 (printed 20)",
+      "f0_hz": 60,
+      "base_mva": 1000.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Area 1",
+          "D_pu": 0.6,
+          "load0_mw": 0.0,
+          "agc_enabled": false,
+          "Ki": 0.0,
+          "bias_B_pu": null
+        },
+        {
+          "id": "a2",
+          "name": "Area 2",
+          "D_pu": 0.9,
+          "load0_mw": 0.0,
+          "agc_enabled": false,
+          "Ki": 0.0,
+          "bias_B_pu": null
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Area 1 equivalent",
+          "area_id": "a1",
+          "rating_mva": 1000.0,
+          "p_max_mw": 1000.0,
+          "p0_mw": 0.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": []
+        },
+        {
+          "id": "g2",
+          "name": "Area 2 equivalent",
+          "area_id": "a2",
+          "rating_mva": 1000.0,
+          "p_max_mw": 1000.0,
+          "p0_mw": 0.0,
+          "R_pu_own": 0.0625,
+          "H_s": 4.0,
+          "Tg_s": 0.3,
+          "Tt_s": 0.6,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": []
+        }
+      ],
+      "tie_lines": [
+        {
+          "from_area": "a1",
+          "to_area": "a2",
+          "Ps_pu": 2.0,
+          "X12_pu": null,
+          "p12_0_mw": 0.0,
+          "E1_pu": 1.0,
+          "E2_pu": 1.0,
+          "convention": "lecture_pu_speed",
+          "verified": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "load_step",
+          "t_s": 0.0,
+          "area_id": "a1",
+          "dP_mw": 187.5
+        }
+      ],
+      "response_units": "pu",
+      "assumptions": [
+        "A-01",
+        "A-06",
+        "A-08"
+      ]
+    },
+    {
+      "id": "C-AGC",
+      "title": "Two areas with tie-line bias AGC (K_I = 0.3)",
+      "module": "advanced",
+      "source": "supplemental: Example C with the AGC of lecture pp.26-27 (printed 21-22); K_I illustrative, B_i = \u03b2_i",
+      "f0_hz": 60,
+      "base_mva": 1000.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Area 1",
+          "D_pu": 0.6,
+          "load0_mw": 0.0,
+          "agc_enabled": true,
+          "Ki": 0.3,
+          "bias_B_pu": null
+        },
+        {
+          "id": "a2",
+          "name": "Area 2",
+          "D_pu": 0.9,
+          "load0_mw": 0.0,
+          "agc_enabled": true,
+          "Ki": 0.3,
+          "bias_B_pu": null
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Area 1 equivalent",
+          "area_id": "a1",
+          "rating_mva": 1000.0,
+          "p_max_mw": 1000.0,
+          "p0_mw": 0.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": []
+        },
+        {
+          "id": "g2",
+          "name": "Area 2 equivalent",
+          "area_id": "a2",
+          "rating_mva": 1000.0,
+          "p_max_mw": 1000.0,
+          "p0_mw": 0.0,
+          "R_pu_own": 0.0625,
+          "H_s": 4.0,
+          "Tg_s": 0.3,
+          "Tt_s": 0.6,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": []
+        }
+      ],
+      "tie_lines": [
+        {
+          "from_area": "a1",
+          "to_area": "a2",
+          "Ps_pu": 2.0,
+          "X12_pu": null,
+          "p12_0_mw": 0.0,
+          "E1_pu": 1.0,
+          "E2_pu": 1.0,
+          "convention": "lecture_pu_speed",
+          "verified": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "load_step",
+          "t_s": 0.0,
+          "area_id": "a1",
+          "dP_mw": 187.5
+        }
+      ],
+      "response_units": "pu",
+      "assumptions": [
+        "A-01",
+        "A-06",
+        "A-08",
+        "A-09",
+        "A-33"
+      ]
+    },
+    {
+      "id": "A-AGC",
+      "title": "Isolated station with AGC (K_I = 7)",
+      "module": "advanced",
+      "source": "supplemental: preset A with the integral loop of lecture p.21 (printed 16); K_I illustrative",
+      "f0_hz": 60,
+      "base_mva": 250.0,
+      "areas": [
+        {
+          "id": "a1",
+          "name": "Isolated area",
+          "D_pu": 0.8,
+          "load0_mw": 150.0,
+          "agc_enabled": true,
+          "Ki": 7.0,
+          "bias_B_pu": null
+        }
+      ],
+      "units": [
+        {
+          "id": "g1",
+          "name": "Unit 1",
+          "area_id": "a1",
+          "rating_mva": 250.0,
+          "p_max_mw": 250.0,
+          "p0_mw": 150.0,
+          "R_pu_own": 0.05,
+          "H_s": 5.0,
+          "Tg_s": 0.2,
+          "Tt_s": 0.5,
+          "dPref_pu": 0.0,
+          "primary_control": true,
+          "participation": null,
+          "avr": {
+            "enabled": true,
+            "Ka": 10.0,
+            "Ta": 0.1,
+            "Ke": 1.0,
+            "Te": 0.4,
+            "Kg": 1.0,
+            "Tv": 1.0,
+            "Ks": 1.0,
+            "Ts": 0.01
+          },
+          "illustrative": [
+            "p0_mw"
+          ]
+        }
+      ],
+      "tie_lines": [],
+      "events": [
+        {
+          "kind": "load_step",
+          "t_s": 0.0,
+          "area_id": "a1",
+          "dP_mw": 50.0
+        }
+      ],
+      "response_units": "Hz",
+      "assumptions": [
+        "A-01",
+        "A-02",
+        "A-09",
+        "A-33"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "generated_by": "scripts/verify_class_exercises.py",
+  "A": {
+    "char_poly_monic": [
+      1.0,
+      7.08,
+      10.56,
+      0.8
+    ],
+    "routh_rows": [
+      [
+        "1",
+        "264/25"
+      ],
+      [
+        "177/25",
+        "K + 4/5"
+      ],
+      [
+        "46228/4425 - 25*K/177",
+        "0"
+      ],
+      [
+        "K + 4/5",
+        "0"
+      ]
+    ],
+    "K_crit": 73.9648,
+    "R_crit_pu": 0.013519944622306827,
+    "omega_cross_rad_s": 3.249615361854384,
+    "third_pole_at_K_crit": -7.08,
+    "open_loop_poles": [
+      -5.0,
+      -2.0,
+      -0.08
+    ],
+    "asymptote_centroid": -2.36,
+    "asymptote_angles_deg": [
+      60,
+      180,
+      300
+    ],
+    "dKds_roots": [
+      -3.7916424134538627,
+      -0.9283575865461375
+    ],
+    "breakaway_valid": [
+      -0.9283575865461375
+    ],
+    "R_response": 0.05,
+    "cltf_num": [
+      0.1,
+      0.7,
+      1.0
+    ],
+    "cltf_den": [
+      1.0,
+      7.08,
+      10.56,
+      20.8
+    ],
+    "dPL_pu": 0.2,
+    "w_ss_pu": -0.009615384615384616,
+    "df_ss_Hz": -0.5769230769230769,
+    "f_ss_Hz": 59.42307692307692,
+    "closed_loop_poles_R005": [
+      [
+        -5.886319884061489,
+        0.0
+      ],
+      [
+        -0.5968400579692563,
+        1.7825260008049149
+      ],
+      [
+        -0.5968400579692563,
+        -1.7825260008049149
+      ]
+    ],
+    "pf_Hz": {
+      "A": -0.5769230769230769,
+      "B": 0.022538488492382245,
+      "k_mag": 0.34570073126530637,
+      "k_angle_deg": 36.695044504716726
+    }
+  },
+  "B": {
+    "D=0.0": {
+      "R_common": [
+        0.1,
+        0.08
+      ],
+      "w_ss_pu": -0.004,
+      "df_Hz": -0.24,
+      "f_Hz": 59.76,
+      "dP_MW": [
+        40.0,
+        50.0
+      ],
+      "P_final_MW": [
+        540.0,
+        450.0
+      ],
+      "load_relief_MW": 0.0,
+      "actual_load_MW": 990.0,
+      "power_balance_residual_MW": 0.0
+    },
+    "D=1.5": {
+      "R_common": [
+        0.1,
+        0.08
+      ],
+      "w_ss_pu": -0.00375,
+      "df_Hz": -0.225,
+      "f_Hz": 59.775,
+      "dP_MW": [
+        37.5,
+        46.875
+      ],
+      "P_final_MW": [
+        537.5,
+        446.875
+      ],
+      "load_relief_MW": 5.625,
+      "actual_load_MW": 984.375,
+      "power_balance_residual_MW": 0.0
+    }
+  },
+  "C": {
+    "beta": [
+      20.6,
+      16.9
+    ],
+    "w_ss_pu": -0.005,
+    "f_Hz": 59.7,
+    "dPm_MW": [
+      100.0,
+      80.0
+    ],
+    "load_relief_MW": [
+      3.0,
+      4.5
+    ],
+    "p12_pu": -0.0845,
+    "p12_MW": -84.5,
+    "p12_area2_balance_pu": -0.0845,
+    "note": "Steady state is independent of Ps (any Ps > 0). Dynamic Ps convention is AMB-12 (open)."
+  }
+}

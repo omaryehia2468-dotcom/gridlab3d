@@ -1,0 +1,70 @@
+/* GridLab 3D design tokens — the ONLY place raw colours live (Amendment §2).
+   Black Olive + Alabaster dominate; Butterlight is the single accent (selection, active control,
+   key values, highlighted diagram blocks, primary action). Butterlight never carries text on Alabaster
+   (contrast 1.1:1); it is a fill behind Olive text or a stroke on dark/mid surfaces.
+   Contrast (WCAG relative luminance): olive/alabaster 9.7:1 · ink-2/alabaster 5.6:1 · olive/butter 9.0:1
+   · alabaster/olive 9.7:1 · butter/olive 9.0:1 · warn 5.2:1 · error 6.1:1. Checked in docs/reviews/M1_review.md. */
+:root {
+  /* palette */
+  --olive: #3b3c36;
+  --olive-deep: #2a2b26;
+  --alabaster: #f2f0e6;
+  --butter: #f6e8a7;
+
+  /* derived neutrals (olive ↔ alabaster mixes only, no new hues) */
+  --ink: var(--olive);
+  --ink-2: #5f5f58;           /* secondary text on alabaster, 5.6:1 */
+  --paper: var(--alabaster);
+  --paper-2: #e8e5d8;         /* sunken surface */
+  --rule: rgba(59, 60, 54, 0.2);
+  --rule-strong: rgba(59, 60, 54, 0.55);
+  --on-dark: var(--alabaster);
+  --on-dark-2: rgba(242, 240, 230, 0.72);
+  --rule-dark: rgba(242, 240, 230, 0.18);
+
+  /* stage (3D viewport) — warm mid-tones matched to the hero video's final frame */
+  --stage-center: #b9b1a4;
+  --stage-mid: #9d9488;
+  --stage-edge: #6f685d;
+  /* hero backdrop: the stage gradient re-centred on the video, so its feathered edge disappears */
+  --hero-center: #c9c1b5;
+  --hero-mid: #a79e92;
+  --hero-edge: #7d7366;
+  --glass: rgba(242, 240, 230, 0.78);        /* alabaster over the 3D view (caption) */
+  --glass-strong: rgba(242, 240, 230, 0.86); /* alabaster label plates */
+  --scrim: rgba(42, 43, 38, 0.55);           /* olive-deep behind the classroom dialog */
+
+  /* accent roles */
+  --accent: var(--butter);
+  --accent-ink: var(--olive);     /* text placed on the accent */
+
+  /* semantic (state only, never decoration) */
+  --warn: #8a5a00;
+  --error: #a3302a;
+
+  /* type */
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-serif: "Instrument Serif", "Times New Roman", serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+
+  --step--1: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+  --step-0: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --step-1: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --step-2: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --step-3: clamp(1.875rem, 1.4rem + 1.8vw, 3rem);
+  --step-hero: clamp(3.5rem, 0.8rem + 6.4vw, 8rem);
+
+  /* space + motion */
+  --gutter: clamp(16px, 2.2vw, 32px);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 120ms;
+  --dur-ui: 220ms;
+  --dur-scene: 900ms;
+  --radius: 0;                   /* square chips and controls */
+  --touch: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-ui: 1ms; --dur-scene: 1ms; --dur-press: 1ms; }
+}

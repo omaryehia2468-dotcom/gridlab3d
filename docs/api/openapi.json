@@ -1,0 +1,1916 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GridLab 3D API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios": {
+      "get": {
+        "summary": "Scenarios",
+        "operationId": "scenarios_api_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Scenario"
+                  },
+                  "type": "array",
+                  "title": "Response Scenarios Api Scenarios Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios/{scenario_id}": {
+      "get": {
+        "summary": "Scenario",
+        "operationId": "scenario_api_scenarios__scenario_id__get",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scenario"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/schema/simulation-result": {
+      "get": {
+        "summary": "Result Schema",
+        "operationId": "result_schema_api_schema_simulation_result_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Result Schema Api Schema Simulation Result Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyze": {
+      "post": {
+        "summary": "Analyze",
+        "operationId": "analyze_api_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulate": {
+      "post": {
+        "summary": "Simulate",
+        "operationId": "simulate_api_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/challenges": {
+      "get": {
+        "summary": "Challenge List",
+        "operationId": "challenge_list_api_challenges_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Challenge"
+                  },
+                  "type": "array",
+                  "title": "Response Challenge List Api Challenges Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/challenge/check": {
+      "post": {
+        "summary": "Challenge Check",
+        "operationId": "challenge_check_api_challenge_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalysisResult": {
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "module": {
+            "type": "string",
+            "title": "Module"
+          },
+          "stability": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "marginal",
+              "unstable",
+              "indeterminate"
+            ],
+            "title": "Stability"
+          },
+          "poles": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Poles"
+          },
+          "char_poly": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Char Poly"
+          },
+          "eig_condition": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eig Condition",
+            "description": "Condition number of the eigenvector matrix (None if defective)"
+          },
+          "avr_stability": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "stable",
+                "marginal",
+                "unstable",
+                "indeterminate"
+              ]
+            },
+            "type": "object",
+            "title": "Avr Stability"
+          },
+          "avr_poles": {
+            "additionalProperties": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Avr Poles"
+          },
+          "transfer_functions": {
+            "items": {
+              "$ref": "#/components/schemas/TransferFunction"
+            },
+            "type": "array",
+            "title": "Transfer Functions"
+          },
+          "routh": {
+            "$ref": "#/components/schemas/RouthTable"
+          },
+          "root_locus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RootLocus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steady_state": {
+            "$ref": "#/components/schemas/SteadyState"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/CalcStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "response": {
+            "$ref": "#/components/schemas/SimulationResult"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "tie_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TieOperatingPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "module",
+          "stability",
+          "poles",
+          "char_poly",
+          "eig_condition",
+          "avr_stability",
+          "avr_poles",
+          "transfer_functions",
+          "routh",
+          "root_locus",
+          "steady_state",
+          "metrics",
+          "steps",
+          "response",
+          "warnings"
+        ],
+        "title": "AnalysisResult"
+      },
+      "Area": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "D_pu": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "D Pu",
+            "description": "Load damping L \u2261 D, pu power / pu frequency on S_B"
+          },
+          "load0_mw": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Load0 Mw"
+          },
+          "agc_enabled": {
+            "type": "boolean",
+            "title": "Agc Enabled",
+            "default": false
+          },
+          "Ki": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ki",
+            "default": 0.0
+          },
+          "bias_B_pu": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bias B Pu"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "D_pu",
+          "load0_mw"
+        ],
+        "title": "Area"
+      },
+      "AreaSteadyState": {
+        "properties": {
+          "area_id": {
+            "type": "string",
+            "title": "Area Id"
+          },
+          "beta_pu": {
+            "type": "number",
+            "title": "Beta Pu"
+          },
+          "w_pu": {
+            "type": "number",
+            "title": "W Pu"
+          },
+          "df_hz": {
+            "type": "number",
+            "title": "Df Hz"
+          },
+          "f_hz": {
+            "type": "number",
+            "title": "F Hz"
+          },
+          "load_relief_mw": {
+            "type": "number",
+            "title": "Load Relief Mw"
+          },
+          "ace_pu": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ace Pu"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "area_id",
+          "beta_pu",
+          "w_pu",
+          "df_hz",
+          "f_hz",
+          "load_relief_mw"
+        ],
+        "title": "AreaSteadyState"
+      },
+      "AvrParams": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Voltage feedback closed (False removes the sensor feedback term)",
+            "default": true
+          },
+          "Ka": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Ka",
+            "default": 10.0
+          },
+          "Ta": {
+            "type": "number",
+            "maximum": 10.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Ta",
+            "default": 0.1
+          },
+          "Ke": {
+            "type": "number",
+            "maximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Ke",
+            "default": 1.0
+          },
+          "Te": {
+            "type": "number",
+            "maximum": 10.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Te",
+            "default": 0.4
+          },
+          "Kg": {
+            "type": "number",
+            "maximum": 10.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Kg",
+            "default": 1.0
+          },
+          "Tv": {
+            "type": "number",
+            "maximum": 20.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Tv",
+            "default": 1.0
+          },
+          "Ks": {
+            "type": "number",
+            "maximum": 10.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Ks",
+            "default": 1.0
+          },
+          "Ts": {
+            "type": "number",
+            "maximum": 5.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Ts",
+            "default": 0.01
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AvrParams",
+        "description": "Provisional standard small-signal AVR (amplifier, exciter, generator field, sensor). See ASSUMPTIONS A-07.\n\nDefaults are the candidate values in MATHEMATICAL_MODELS.md (textbook example values, Saadat ch. 12),\nadopted only after their poles were verified in tests/test_avr.py."
+      },
+      "CalcStep": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "latex": {
+            "type": "string",
+            "title": "Latex"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "title",
+          "latex"
+        ],
+        "title": "CalcStep",
+        "description": "One generated calculation step. `latex` is rendered with KaTeX; built from the inputs, never stored answers."
+      },
+      "Challenge": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "preset_id": {
+            "type": "string",
+            "title": "Preset Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint"
+          },
+          "knobs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Knobs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "preset_id",
+          "title",
+          "goal",
+          "hint",
+          "knobs"
+        ],
+        "title": "Challenge"
+      },
+      "ChallengeCheck": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "target",
+          "ok"
+        ],
+        "title": "ChallengeCheck"
+      },
+      "ChallengeRequest": {
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "title": "Challenge Id"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "challenge_id",
+          "scenario"
+        ],
+        "title": "ChallengeRequest"
+      },
+      "ChallengeResult": {
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "title": "Challenge Id"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ChallengeCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "challenge_id",
+          "passed",
+          "checks"
+        ],
+        "title": "ChallengeResult"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LoadStep": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "load_step",
+            "title": "Kind",
+            "default": "load_step"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "area_id": {
+            "type": "string",
+            "title": "Area Id"
+          },
+          "dP_mw": {
+            "type": "number",
+            "title": "Dp Mw"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t_s",
+          "area_id",
+          "dP_mw"
+        ],
+        "title": "LoadStep"
+      },
+      "RefStep": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "ref_step",
+            "title": "Kind",
+            "default": "ref_step"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "unit_id": {
+            "type": "string",
+            "title": "Unit Id"
+          },
+          "dP_mw": {
+            "type": "number",
+            "title": "Dp Mw"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t_s",
+          "unit_id",
+          "dP_mw"
+        ],
+        "title": "RefStep",
+        "description": "Speed-changer (load reference) step \u0394P_ref, given in MW at the boundary, pu on S_B inside."
+      },
+      "RootLocus": {
+        "properties": {
+          "parameter": {
+            "type": "string",
+            "title": "Parameter"
+          },
+          "parameter_latex": {
+            "type": "string",
+            "title": "Parameter Latex"
+          },
+          "K_current": {
+            "type": "number",
+            "title": "K Current"
+          },
+          "ol_poles": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Ol Poles"
+          },
+          "ol_zeros": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Ol Zeros"
+          },
+          "centroid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid"
+          },
+          "asymptote_angles_deg": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Asymptote Angles Deg"
+          },
+          "breakaway": {
+            "items": {
+              "$ref": "#/components/schemas/RootLocusPoint"
+            },
+            "type": "array",
+            "title": "Breakaway"
+          },
+          "breakaway_rejected": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Breakaway Rejected"
+          },
+          "crossings": {
+            "items": {
+              "$ref": "#/components/schemas/RootLocusPoint"
+            },
+            "type": "array",
+            "title": "Crossings"
+          },
+          "stable_intervals": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Stable Intervals"
+          },
+          "K_samples": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "K Samples"
+          },
+          "branches": {
+            "items": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Branches"
+          },
+          "current_poles": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Current Poles"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parameter",
+          "parameter_latex",
+          "K_current",
+          "ol_poles",
+          "ol_zeros",
+          "centroid",
+          "asymptote_angles_deg",
+          "breakaway",
+          "breakaway_rejected",
+          "crossings",
+          "stable_intervals",
+          "K_samples",
+          "branches",
+          "current_poles"
+        ],
+        "title": "RootLocus"
+      },
+      "RootLocusPoint": {
+        "properties": {
+          "re": {
+            "type": "number",
+            "title": "Re"
+          },
+          "im": {
+            "type": "number",
+            "title": "Im"
+          },
+          "K": {
+            "type": "number",
+            "title": "K"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "re",
+          "im",
+          "K"
+        ],
+        "title": "RootLocusPoint"
+      },
+      "RouthTable": {
+        "properties": {
+          "powers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Powers"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "first_column": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "First Column"
+          },
+          "sign_changes": {
+            "type": "integer",
+            "title": "Sign Changes"
+          },
+          "special": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Special"
+          },
+          "symbolic_rows": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbolic Rows"
+          },
+          "symbolic_latex": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbolic Latex"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "powers",
+          "rows",
+          "first_column",
+          "sign_changes",
+          "special"
+        ],
+        "title": "RouthTable"
+      },
+      "Scenario": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "module": {
+            "type": "string",
+            "enum": [
+              "fundamentals",
+              "advanced"
+            ],
+            "title": "Module"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Lecture page reference or 'supplemental'"
+          },
+          "f0_hz": {
+            "type": "integer",
+            "enum": [
+              50,
+              60
+            ],
+            "title": "F0 Hz",
+            "default": 60
+          },
+          "base_mva": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Base Mva"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/Area"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Areas"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/Unit"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Units"
+          },
+          "tie_lines": {
+            "items": {
+              "$ref": "#/components/schemas/TieLine"
+            },
+            "type": "array",
+            "title": "Tie Lines"
+          },
+          "events": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LoadStep"
+                },
+                {
+                  "$ref": "#/components/schemas/RefStep"
+                },
+                {
+                  "$ref": "#/components/schemas/VrefStep"
+                },
+                {
+                  "$ref": "#/components/schemas/VoltageDisturbance"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "load_step": "#/components/schemas/LoadStep",
+                  "ref_step": "#/components/schemas/RefStep",
+                  "v_disturbance": "#/components/schemas/VoltageDisturbance",
+                  "vref_step": "#/components/schemas/VrefStep"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "response_units": {
+            "type": "string",
+            "enum": [
+              "pu",
+              "Hz"
+            ],
+            "title": "Response Units",
+            "default": "pu"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions",
+            "description": "IDs from docs/ASSUMPTIONS.md"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "module",
+          "source",
+          "base_mva",
+          "areas",
+          "units"
+        ],
+        "title": "Scenario"
+      },
+      "Series": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "unit",
+          "values"
+        ],
+        "title": "Series"
+      },
+      "SimulateRequest": {
+        "properties": {
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario"
+          },
+          "t0_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T0 S",
+            "default": 0.0
+          },
+          "duration_s": {
+            "type": "number",
+            "maximum": 600.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Duration S",
+            "default": 20.0
+          },
+          "dt_s": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.001,
+            "title": "Dt S",
+            "default": 0.02
+          },
+          "x0": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X0"
+          },
+          "include_states": {
+            "type": "boolean",
+            "title": "Include States",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario"
+        ],
+        "title": "SimulateRequest",
+        "description": "Simulate [t0, t0 + duration]. Events carry absolute times; inputs at t0 are the sum of all events with\nt \u2264 t0, so a continuation only needs the backend's own state x0 at t0 (see docs/ARCHITECTURE.md)."
+      },
+      "SimulationResult": {
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "t_s": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "T S"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/Series"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "state_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "State Names"
+          },
+          "states": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "States",
+            "description": "State vector per sample (for continuation)"
+          },
+          "stopped": {
+            "type": "boolean",
+            "title": "Stopped",
+            "default": false
+          },
+          "stop_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Reason"
+          },
+          "poles": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Poles"
+          },
+          "stability": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "marginal",
+              "unstable",
+              "indeterminate"
+            ],
+            "title": "Stability"
+          },
+          "avr_stability": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "stable",
+                "marginal",
+                "unstable",
+                "indeterminate"
+              ]
+            },
+            "type": "object",
+            "title": "Avr Stability"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "t_s",
+          "series",
+          "state_names",
+          "poles",
+          "stability",
+          "warnings",
+          "assumptions"
+        ],
+        "title": "SimulationResult"
+      },
+      "SteadyState": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AreaSteadyState"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/UnitSteadyState"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "p12_mw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P12 Mw"
+          },
+          "balance_residual_mw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Residual Mw"
+          },
+          "avr_vt_pu": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Avr Vt Pu"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valid"
+        ],
+        "title": "SteadyState"
+      },
+      "TieLine": {
+        "properties": {
+          "from_area": {
+            "type": "string",
+            "title": "From Area"
+          },
+          "to_area": {
+            "type": "string",
+            "title": "To Area"
+          },
+          "Ps_pu": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ps Pu",
+            "description": "Synchronising coefficient, pu on S_B, when given directly"
+          },
+          "X12_pu": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X12 Pu",
+            "description": "Total reactance X12 = X1 + X_tie + X2, pu on S_B (line data)"
+          },
+          "p12_0_mw": {
+            "type": "number",
+            "title": "P12 0 Mw",
+            "description": "Scheduled tie flow, area 1 \u2192 area 2, MW (operating point)",
+            "default": 0.0
+          },
+          "E1_pu": {
+            "type": "number",
+            "maximum": 2.0,
+            "exclusiveMinimum": 0.0,
+            "title": "E1 Pu",
+            "description": "|E1|, pu (A-37)",
+            "default": 1.0
+          },
+          "E2_pu": {
+            "type": "number",
+            "maximum": 2.0,
+            "exclusiveMinimum": 0.0,
+            "title": "E2 Pu",
+            "description": "|E2|, pu (A-37)",
+            "default": 1.0
+          },
+          "convention": {
+            "type": "string",
+            "enum": [
+              "lecture_pu_speed",
+              "physical_per_rad"
+            ],
+            "title": "Convention",
+            "default": "lecture_pu_speed"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from_area",
+          "to_area"
+        ],
+        "title": "TieLine",
+        "description": "Lossless tie line. P_s is either given (the lecture's Example C states P_s = 2.0) or derived from line data\n(lecture pp.22\u201323): P12 = |E1||E2|/X12 \u00b7 sin \u03b412 and P_s = |E1||E2|/X12 \u00b7 cos \u03b412,0, where \u03b412,0 follows from the\nscheduled flow. Give Ps_pu or X12_pu, not both. |E1| = |E2| = 1 pu by default (ASSUMPTIONS A-37)."
+      },
+      "TieOperatingPoint": {
+        "properties": {
+          "Ps_pu": {
+            "type": "number",
+            "title": "Ps Pu"
+          },
+          "derived": {
+            "type": "boolean",
+            "title": "Derived"
+          },
+          "delta0_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta0 Deg"
+          },
+          "p12_max_mw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P12 Max Mw"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "Ps_pu",
+          "derived"
+        ],
+        "title": "TieOperatingPoint",
+        "description": "The tie line's synchronising coefficient as the solver uses it, and where it came from."
+      },
+      "TransferFunction": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "latex": {
+            "type": "string",
+            "title": "Latex"
+          },
+          "num": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Num"
+          },
+          "den": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Den"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "latex",
+          "num",
+          "den"
+        ],
+        "title": "TransferFunction"
+      },
+      "Unit": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "area_id": {
+            "type": "string",
+            "title": "Area Id"
+          },
+          "rating_mva": {
+            "type": "number",
+            "maximum": 2000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Rating Mva",
+            "description": "Unit apparent-power rating S (MVA)"
+          },
+          "p_max_mw": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "P Max Mw",
+            "description": "Mechanical capability (MW), distinct from MVA rating"
+          },
+          "p0_mw": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "P0 Mw",
+            "description": "Initial dispatch (MW)"
+          },
+          "R_pu_own": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "R Pu Own",
+            "description": "Droop on the unit's own MVA base (pu)"
+          },
+          "H_s": {
+            "type": "number",
+            "maximum": 30.0,
+            "exclusiveMinimum": 0.0,
+            "title": "H S",
+            "description": "Inertia constant on own base (s)"
+          },
+          "Tg_s": {
+            "type": "number",
+            "maximum": 10.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Tg S"
+          },
+          "Tt_s": {
+            "type": "number",
+            "maximum": 20.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Tt S"
+          },
+          "dPref_pu": {
+            "type": "number",
+            "title": "Dpref Pu",
+            "default": 0.0
+          },
+          "primary_control": {
+            "type": "boolean",
+            "title": "Primary Control",
+            "default": true
+          },
+          "participation": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participation",
+            "description": "AGC participation factor in its area; None = proportional to rating"
+          },
+          "avr": {
+            "$ref": "#/components/schemas/AvrParams"
+          },
+          "illustrative": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Illustrative",
+            "description": "Fields that are illustrative, not from a source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "area_id",
+          "rating_mva",
+          "p_max_mw",
+          "p0_mw",
+          "R_pu_own",
+          "H_s",
+          "Tg_s",
+          "Tt_s"
+        ],
+        "title": "Unit"
+      },
+      "UnitSteadyState": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "title": "Unit Id"
+          },
+          "R_common_pu": {
+            "type": "number",
+            "title": "R Common Pu"
+          },
+          "dP_mw": {
+            "type": "number",
+            "title": "Dp Mw"
+          },
+          "P_mw": {
+            "type": "number",
+            "title": "P Mw"
+          },
+          "over_capability": {
+            "type": "boolean",
+            "title": "Over Capability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_id",
+          "R_common_pu",
+          "dP_mw",
+          "P_mw",
+          "over_capability"
+        ],
+        "title": "UnitSteadyState"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VoltageDisturbance": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "v_disturbance",
+            "title": "Kind",
+            "default": "v_disturbance"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "unit_id": {
+            "type": "string",
+            "title": "Unit Id"
+          },
+          "dV_pu": {
+            "type": "number",
+            "maximum": 0.5,
+            "minimum": -0.5,
+            "title": "Dv Pu"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t_s",
+          "unit_id",
+          "dV_pu"
+        ],
+        "title": "VoltageDisturbance",
+        "description": "Illustrative voltage-depressing disturbance \u0394V_d (pu), subtracted at the generator-field block input.\nNot a reactive-load or power-flow model (MATHEMATICAL_MODELS, AVR)."
+      },
+      "VrefStep": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "vref_step",
+            "title": "Kind",
+            "default": "vref_step"
+          },
+          "t_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "T S"
+          },
+          "unit_id": {
+            "type": "string",
+            "title": "Unit Id"
+          },
+          "dV_pu": {
+            "type": "number",
+            "maximum": 0.5,
+            "minimum": -0.5,
+            "title": "Dv Pu"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t_s",
+          "unit_id",
+          "dV_pu"
+        ],
+        "title": "VrefStep"
+      }
+    }
+  }
+}

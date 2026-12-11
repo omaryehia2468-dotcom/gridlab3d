@@ -1,0 +1,90 @@
+"""GridLab 3D API: scenario presets, analysis and simulation. The backend is the only numerical authority."""
+from __future__ import annotations
+
+import os
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.scenarios import ADVANCED, FUNDAMENTALS
+from app import challenges
+from app.schemas import AnalysisResult, Challenge, ChallengeRequest, ChallengeResult, Scenario, SimulateRequest, SimulationResult
+from app.solvers import service
+
+# Unlocked in M5 after the Advanced tests passed (docs/reviews/M5_review.md); GRIDLAB_ADVANCED=false locks it again.
+ADVANCED_ENABLED = os.environ.get("GRIDLAB_ADVANCED", "true").lower() == "true"
+VERSION = "1.0.0"
+
+app = FastAPI(title="GridLab 3D API", version=VERSION)
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
+
+
+def _visible() -> list[Scenario]:
+    return FUNDAMENTALS + (ADVANCED if ADVANCED_ENABLED else [])
+
+
+@app.get("/api/health")
+def health() -> dict:
+    return {"status": "ok", "version": VERSION, "advanced_enabled": ADVANCED_ENABLED, "solver": "linear state space, exact discretization"}
+
+
+@app.get("/api/scenarios", response_model=list[Scenario])
+def scenarios() -> list[Scenario]:
+    return _visible()
+
+
+@app.get("/api/scenarios/{scenario_id}", response_model=Scenario)
+def scenario(scenario_id: str) -> Scenario:
+    for sc in _visible():
+        if sc.id == scenario_id:
+            return sc
+    raise HTTPException(404, f"scenario {scenario_id!r} not available")
+
+
+@app.get("/api/schema/simulation-result")
+def result_schema() -> dict:
+    return SimulationResult.model_json_schema()
+
+
+def _gate(sc: Scenario) -> None:
+    if sc.module == "advanced" and not ADVANCED_ENABLED:
+        raise HTTPException(403, "Advanced module is locked (set GRIDLAB_ADVANCED=true once verified)")
+
+
+@app.post("/api/analyze", response_model=AnalysisResult)
+def analyze(sc: Scenario) -> AnalysisResult:
+    _gate(sc)
+    return service.analyze(sc)
+
+
+@app.post("/api/simulate", response_model=SimulationResult)
+def simulate(req: SimulateRequest) -> SimulationResult:
+    _gate(req.scenario)
+    try:
+        return service.simulate(req.scenario, req.t0_s, req.duration_s, req.dt_s, req.x0, req.include_states)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@app.get("/api/challenges", response_model=list[Challenge])
+def challenge_list() -> list[Challenge]:
+    return challenges.CHALLENGES
+
+
+@app.post("/api/challenge/check", response_model=ChallengeResult)
+def challenge_check(req: ChallengeRequest) -> ChallengeResult:
+    _gate(req.scenario)
+    try:
+        return challenges.check(req.challenge_id, req.scenario, FUNDAMENTALS)
+    except KeyError as e:
+        raise HTTPException(404, f"unknown challenge {req.challenge_id}") from e
+
+
+# Deployment (scripts/deploy): when GRIDLAB_STATIC names the built frontend (frontend/dist), this one server also
+# serves the site, so the page and /api share an origin. Mounted last: every /api route above takes precedence.
+_STATIC = os.environ.get("GRIDLAB_STATIC")
+if _STATIC and os.path.isdir(_STATIC):
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=_STATIC, html=True), name="site")
