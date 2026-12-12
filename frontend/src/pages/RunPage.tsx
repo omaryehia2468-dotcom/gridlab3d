@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { enableSound } from "../sim/sound";
 import { useLab } from "../state/store";
 import { canTrip, useSim } from "../sim/store";
 import { Instruments } from "../ui/Instruments";
@@ -138,6 +139,8 @@ export function RunPage({ onReady }: { onReady: () => void }) {
   const setFlow = useLab((s) => s.setFlow);
   const summary = useSummaryLines();
   const setValueTags = useLab((s) => s.setValueTags);
+  const sound = useLab((s) => s.sound);
+  const setSound = useLab((s) => s.setSound);
   const preset = useSim((s) => s.preset);
   const done = useSim((s) => s.lastRunDone);
   const status = useSim((s) => s.status);
@@ -190,6 +193,12 @@ export function RunPage({ onReady }: { onReady: () => void }) {
             <span className="switch__track" aria-hidden><span className="switch__thumb" /></span>
             Cutaway
           </button>
+          <button className={`switch${sound ? " is-on" : ""}`} role="switch" aria-checked={sound}
+            onClick={() => { if (!sound) enableSound(); setSound(!sound); }}
+            title="Turbine hum: its pitch follows the solver's frequency (exaggerated, like the rotor); a click when a breaker opens">
+            <span className="switch__track" aria-hidden><span className="switch__thumb" /></span>
+            Sound
+          </button>
           <button className="btn btn--quiet" onClick={resetView}>Station view</button>
         </div>
       </div>
@@ -199,7 +208,7 @@ export function RunPage({ onReady }: { onReady: () => void }) {
             <Lab3D view="station" onReady={onReady} />
           </Suspense>
           <p className="stage__caption">
-            Motion follows the solver: rotor speed shown as 0.85 rad/s × e<sup>30·Δω</sup> (exaggerated; the rpm readings are exact) · valve stroke ∝ ΔP<sub>V</sub>{flow && <> · flow dots: speed ∝ MW</>}
+            Motion follows the solver: rotor speed shown as 0.85 rad/s × e<sup>30·Δω</sup> (exaggerated; the rpm readings are exact) · valve stroke ∝ ΔP<sub>V</sub>{flow && <> · flow dots: speed ∝ MW</>}{sound && <> · hum pitch 110 Hz × e<sup>30·Δω</sup> (exaggerated)</>}
           </p>
           {!selected && status === "idle" && <p className="runstage__hint">Press Run to watch the station respond. Click a machine to see what it does.</p>}
           <button className="runstage__more" onClick={() => graphs.current?.scrollIntoView({ behavior: "smooth" })}>Graphs <span aria-hidden>↓</span></button>

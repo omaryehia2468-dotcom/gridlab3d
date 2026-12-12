@@ -43,6 +43,8 @@ interface LabState {
   setTourStep: (n: number) => void;
   valueTags: boolean;          // 02 Run: each machine's values shown on top of it (display only)
   setValueTags: (v: boolean) => void;
+  sound: boolean;              // 02 Run: turbine hum whose pitch follows the solver frequency (display only, sim/sound.ts)
+  setSound: (v: boolean) => void;
 }
 
 export type Route = "setup" | "run" | "results" | "learn";
@@ -110,5 +112,7 @@ export const useLab = create<LabState>((set) => ({
   },
   valueTags: false, // off by default; the Values switch on 02 Run shows them
   setValueTags: (valueTags) => set({ valueTags }),
+  sound: false, // off by default: audio starts only when the user switches it on
+  setSound: (sound) => set({ sound }),
 }));
 
