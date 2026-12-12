@@ -23,7 +23,7 @@ from app.solvers import service
 
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_MODEL = "gemini-3.8-flash"  # free tier (ai.google.dev pricing, read 12 Dec 2026); GEMINI_MODEL overrides
-TIMEOUT_S = 25
+TIMEOUT_S = 45
 MAX_CHARS = 1600
 
 SYSTEM = (

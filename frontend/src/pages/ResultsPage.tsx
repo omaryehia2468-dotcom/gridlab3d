@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import { useLab } from "../state/store";
 import { useSim } from "../sim/store";
@@ -84,12 +84,27 @@ function PlainSummary() {
     accepts the text only if every number in it is one of the solver's; otherwise a fixed template writes it (A-42). */
 function Explain() {
   const scenario = useSim((s) => s.scenario);
-  const [st, setSt] = useState<{ busy: boolean; res?: Awaited<ReturnType<typeof api.explain>>; err?: string; plain?: boolean }>({ busy: false });
-  useEffect(() => setSt({ busy: false }), [scenario]);
+  type Res = Awaited<ReturnType<typeof api.explain>>;
+  // res: what is shown; waiting: Gemini is still rewording (the template is shown meanwhile)
+  const [st, setSt] = useState<{ busy: boolean; res?: Res; err?: string; plain?: boolean; waiting?: boolean }>({ busy: false });
+  const run = useRef(0);
+  useEffect(() => { run.current++; setSt({ busy: false }); }, [scenario]);
   const ask = async () => {
+    const id = ++run.current;
     setSt({ busy: true });
-    try { setSt({ busy: false, res: await api.explain(scenario) }); }
-    catch (e) { setSt({ busy: false, err: e instanceof Error ? e.message : String(e) }); }
+    try {
+      // the template answers at once; Gemini (free tier, often 20 s) replaces it only once its numbers are checked
+      const [plain, health] = await Promise.all([api.explain(scenario, false), api.health().catch(() => null)]);
+      if (id !== run.current) return;
+      const ai = !!health?.explainer && health.explainer !== "template";
+      setSt({ busy: false, res: plain, waiting: ai });
+      if (!ai) return;
+      const r = await api.explain(scenario, true).catch(() => null);
+      if (id !== run.current) return;
+      setSt((s) => ({ ...s, waiting: false, res: r && r.source === "gemini" ? r : { ...plain, note: r?.note ?? "Template text: Gemini could not be reached." } }));
+    } catch (e) {
+      if (id === run.current) setSt({ busy: false, err: e instanceof Error ? e.message : String(e) });
+    }
   };
   const r = st.res;
   const text = r && (st.plain ? r.template : r.text);
@@ -97,7 +112,7 @@ function Explain() {
     <section className="explain" aria-labelledby="explain-h">
       <div className="explain__head">
         <h3 id="explain-h">In plain words</h3>
-        <button className="btn btn--quiet" onClick={ask} disabled={st.busy} aria-busy={st.busy}>
+        <button className="btn btn--quiet" onClick={ask} disabled={st.busy || st.waiting} aria-busy={st.busy || st.waiting}>
           {st.busy ? "Writing…" : r ? "Explain again" : "Explain this run"}
         </button>
       </div>
@@ -107,8 +122,9 @@ function Explain() {
         <>
           <div className="explain__text" aria-live="polite">{text.split(/\n\n+/).map((p) => <p key={p}>{rich(p)}</p>)}</div>
           <p className="explain__note">
-            {st.plain ? "Written from the solver's results by a fixed template (no AI)." : r!.note}
-            {r!.source === "gemini" && (
+            {st.waiting ? <span className="explain__wait">Written by the template (no AI) for now; Google Gemini is rewording it, which can take about 20 s…</span>
+              : st.plain ? "Written from the solver's results by a fixed template (no AI)." : r!.note}
+            {!st.waiting && r!.source === "gemini" && (
               <> <button className="linkbtn" onClick={() => setSt({ ...st, plain: !st.plain })}>{st.plain ? "Show the AI wording" : "Show the version without AI"}</button></>
             )}
           </p>

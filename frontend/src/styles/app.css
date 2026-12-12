@@ -882,6 +882,9 @@ p.badge { margin: 0; justify-self: start; font-size: var(--step--1); }
 .explain__head h3 { margin: 0; font-size: 1.05rem; }
 .explain__head .btn { margin-left: auto; }
 .explain__hint, .explain__note { margin: 8px 0 0; font-size: var(--step--1); color: var(--ink-2); }
+.explain__wait { animation: explainPulse 1.6s ease-in-out infinite; }
+@keyframes explainPulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .explain__wait { animation: none; } }
 .explain__text { margin-top: 10px; font-size: 1.02rem; line-height: 1.55; color: var(--ink); }
 .explain__text p { margin: 0 0 10px; }
 .cmp { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
