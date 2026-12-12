@@ -12,6 +12,8 @@ import hashlib
 import json
 import os
 import re
+import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -22,7 +24,7 @@ from app.solvers import service
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEMINI_REVISION = "2026-05-20"
 DEFAULT_MODEL = "gemini-3.8-flash"  # free tier (ai.google.dev pricing, read 12 Dec 2026); GEMINI_MODEL overrides
-TIMEOUT_S = 15
+TIMEOUT_S = 25
 MAX_CHARS = 1600
 
 SYSTEM = (
@@ -192,13 +194,22 @@ def _gemini(fs: list[str], key: str) -> str:
         "model": model_name(),
         "system_instruction": SYSTEM,
         "input": "FACTS:\n- " + "\n- ".join(fs) + "\n\nExplain this run.",
-        "generation_config": {"thinking_level": "low", "max_output_tokens": 800},
+        "generation_config": {"thinking_level": "minimal", "max_output_tokens": 800},
         "store": False,
     }
     req = urllib.request.Request(GEMINI_URL, data=json.dumps(body).encode("utf-8"), method="POST", headers={
         "x-goog-api-key": key, "Content-Type": "application/json", "Api-Revision": GEMINI_REVISION})
-    with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
-        data = json.loads(r.read().decode("utf-8"))
+    t0 = time.monotonic()
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+            data = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:  # logged for the server logs: status and Google's message, never the key
+        print(f"explain: Gemini HTTP {e.code} after {time.monotonic() - t0:.1f} s: {e.read()[:300]!r}", file=sys.stderr)
+        raise
+    except Exception as e:
+        print(f"explain: Gemini {type(e).__name__} after {time.monotonic() - t0:.1f} s", file=sys.stderr)
+        raise
+    print(f"explain: Gemini answered in {time.monotonic() - t0:.1f} s, status {data.get('status')}", file=sys.stderr)
     texts = [c.get("text", "") for s in data.get("steps", []) if s.get("type") == "model_output"
              for c in s.get("content", []) if c.get("type") == "text"]
     return "\n\n".join(t.strip() for t in texts if t.strip())
