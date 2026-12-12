@@ -194,7 +194,7 @@ def _gemini(fs: list[str], key: str) -> str:
         "model": model_name(),
         "system_instruction": SYSTEM,
         "input": "FACTS:\n- " + "\n- ".join(fs) + "\n\nExplain this run.",
-        "generation_config": {"thinking_level": "minimal", "max_output_tokens": 800},
+        "generation_config": {"thinking_level": "low", "max_output_tokens": 800},
         "store": False,
     }
     req = urllib.request.Request(GEMINI_URL, data=json.dumps(body).encode("utf-8"), method="POST", headers={
