@@ -174,9 +174,9 @@ export function RunPage({ onReady }: { onReady: () => void }) {
         <div className="runbar__tools">
           <button className={`btn btn--quiet${sheet === "values" ? " is-on" : ""}`} aria-pressed={sheet === "values"} onClick={() => toggle("values")}>Change values</button>
           <button className={`btn btn--quiet${sheet === "diagram" ? " is-on" : ""}`} aria-pressed={sheet === "diagram"} onClick={() => toggle("diagram")}>Block diagram</button>
-          <button className={`switch${valueTags ? " is-on" : ""}`} role="switch" aria-checked={valueTags} onClick={() => setValueTags(!valueTags)}>
+          <button className={`switch${valueTags ? " is-on" : ""}`} role="switch" aria-checked={valueTags} onClick={() => setValueTags(!valueTags)} title="Each machine's values as a tag on the station">
             <span className="switch__track" aria-hidden><span className="switch__thumb" /></span>
-            Values
+            Value tags
           </button>
           <button className={`switch${readings ? " is-on" : ""}`} role="switch" aria-checked={readings} onClick={() => setReadings(!readings)} title="Live solver readings on the machines: rpm, MW, tie flow and angle">
             <span className="switch__track" aria-hidden><span className="switch__thumb" /></span>
@@ -209,7 +209,7 @@ export function RunPage({ onReady }: { onReady: () => void }) {
           /* while the side panel is closed, its two tabs stay on the right edge so it can be reopened from where it was */
           <nav className="sidetabs" aria-label="Side panels">
             <button className="sidetabs__b" onClick={() => setSheet("diagram")}>Block diagram</button>
-            <button className="sidetabs__b" onClick={() => setSheet("values")}>Values</button>
+            <button className="sidetabs__b" onClick={() => setSheet("values")}>Change values</button>
           </nav>
         )}
         {sheet === "diagram" && <DiagramSheet onClose={() => setSheet("none")} />}
@@ -217,7 +217,7 @@ export function RunPage({ onReady }: { onReady: () => void }) {
           <aside className="sheet" aria-labelledby="vals-h">
             <header className="panel__head">
               <span className="no">N°01</span>
-              <h2 id="vals-h">Values</h2>
+              <h2 id="vals-h">Change values</h2>
               <button className="btn btn--quiet sheet__x" onClick={() => setSheet("none")} aria-label="Close the values">✕</button>
             </header>
             <ParamForm run />

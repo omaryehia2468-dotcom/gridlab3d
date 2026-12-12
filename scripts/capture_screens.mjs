@@ -25,7 +25,7 @@ const SHOTS = [
   ["01c_hero_1440x760", 1440, 760, "", 12000],
   ["02_lab_entry_1440x900", 1440, 900, "#lab", 9000],
   ["03_station_overview", 1440, 900, "#lab?view=station", 9000],
-  ["04_turbine_cutaway", 1440, 900, "#lab?part=turbine", 9000],
+  ["04_turbine_cutaway", 1440, 900, "#lab?part=turbine&cutaway=1", 9000],
   ["05_turbine_closed", 1440, 900, "#lab?part=turbine&cutaway=0", 9000],
   ["06_generator", 1440, 900, "#lab?part=rotor", 9000],
   ["07_sync_selection_droop", 1440, 900, "#lab?part=droop&values=1", 9000],

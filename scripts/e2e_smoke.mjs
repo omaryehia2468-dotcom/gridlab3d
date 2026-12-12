@@ -79,6 +79,7 @@ const CHECKS = [
   // 02 Run only displays values: labels on the machines, a read-only part card, no inputs anywhere on the page
   ["run_values_display_only", 1440, 900, "#lab/run", 6000, false, false, `(async () => { ${G}
     S.getState().loadPreset("A"); ${until("S.getState().analysis?.scenario_id === 'A'")} L.getState().select(null);
+    const offAtStart = !L.getState().valueTags && !L.getState().flow && !L.getState().cutaway; L.getState().setValueTags(true);
     ${until("document.querySelectorAll('.scene-tag--vals').length >= 7")}
     const tags = [...document.querySelectorAll('.scene-tag--vals')].map(e => e.textContent);
     const droop = tags.some(t => t.startsWith('Droop') && t.includes('0.050'));
@@ -86,8 +87,8 @@ const CHECKS = [
     const card = document.querySelectorAll('.pop .pop__val').length, inputs = document.querySelectorAll('.page--run input:not([type=range]):not(.loadchg input)').length;
     const sliders = [...document.querySelectorAll('.page--run input[type=range]')].filter(i => !i.closest('.transport')).length;
     L.getState().select(null); await wait(300);
-    const vsw = [...document.querySelectorAll('[role=switch]')].find(b => b.textContent.trim() === 'Values'); vsw.click(); await wait(400); const hidden = document.querySelectorAll('.scene-tag--vals').length === 0; vsw.click();
-    return { ok: droop && card === 1 && inputs === 0 && sliders === 0 && hidden, detail: { n: tags.length, card, inputs, sliders, hidden } }; })()`],
+    const vsw = [...document.querySelectorAll('[role=switch]')].find(b => b.textContent.trim() === 'Value tags'); vsw.click(); await wait(400); const hidden = document.querySelectorAll('.scene-tag--vals').length === 0;
+    return { ok: offAtStart && droop && card === 1 && inputs === 0 && sliders === 0 && hidden, detail: { offAtStart, n: tags.length, card, inputs, sliders, hidden } }; })()`],
   // v1.2 trial: one mode (live); a load change mid-run continues the run; values are locked while it plays and
   // editable from 02 Run when paused (a change restarts at t = 0 as a custom setup); graphs under the station
   ["run_load_change_and_values", 1440, 900, "#lab/run", 6000, false, false, `(async () => { ${G}

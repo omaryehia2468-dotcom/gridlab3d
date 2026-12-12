@@ -89,7 +89,7 @@ export function ReadingTags() {
         );
       })}
       {sc.areas.map((a, k) => (
-        <Tag key={a.id} position={[LOADS.x, 0.35, LOADS.z[2] + 1.0 + bayZ(areaFirst[k])]} className="scene-tag--read" occlusion="dim">
+        <Tag key={a.id} position={[LOADS.x + 0.8, 0.2, LOADS.z[2] + 2.3 + bayZ(areaFirst[k])]} className="scene-tag--read" occlusion="dim">
           <span className="scene-tag__n">{a.load0_mw > 0 ? "Demand" : "ΔDemand"}{sc.areas.length > 1 ? ` ${k + 1}` : ""}</span>
           {live.blackout ? (
             <span className="scene-tag__live scene-tag__alarm">Blackout · 0 MW served</span>

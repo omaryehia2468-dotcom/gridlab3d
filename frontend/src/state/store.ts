@@ -49,7 +49,7 @@ export type Route = "setup" | "run" | "results" | "learn";
 export const ROUTES: Route[] = ["setup", "run", "results", "learn"];
 
 /* Shareable lab state in the URL (presentation deep links, reproducible review screenshots):
-   #lab/run?part=turbine&cutaway=0&values=1&diagram=1. The v1.0 links (#lab?view=station, #lab?part=…, #lab?diagram=1)
+   #lab/run?part=turbine&cutaway=1&values=1&diagram=1. The v1.0 links (#lab?view=station, #lab?part=…, #lab?diagram=1)
    have no route segment; they open the Run step, where the station, the selected part and the diagram live. */
 const q = new URLSearchParams(typeof location !== "undefined" ? location.hash.split("?")[1] ?? location.search : "");
 export function routeFromHash(hash: string): Route {
@@ -78,7 +78,7 @@ export const useLab = create<LabState>((set) => ({
   setLoop: (loop) => set({ loop }),
   hover: (hovered, unit) => set({ hovered, hoveredUnit: unit ?? 0 }),
   hoveredUnit: 0,
-  cutaway: q.get("cutaway") !== "0",
+  cutaway: q.get("cutaway") === "1", // off by default (team: on 02 Run the open casings looked busy while running)
   setCutaway: (cutaway) => set({ cutaway }),
   numeric: q.get("values") === "1",
   setNumeric: (numeric) => set({ numeric }),
@@ -101,14 +101,14 @@ export const useLab = create<LabState>((set) => ({
   setRunSheet: (runSheet) => set({ runSheet }),
   readings: true,
   setReadings: (readings) => set({ readings }),
-  flow: true,
+  flow: false, // off by default: moving dots made the running station look jittery
   setFlow: (flow) => set({ flow }),
   tourStep: typeof localStorage !== "undefined" && (localStorage.getItem("gridlab.tour") === "done" || /[?&]notour/.test(location.search)) ? -1 : 0,
   setTourStep: (tourStep) => {
     if (tourStep < 0) try { localStorage.setItem("gridlab.tour", "done"); } catch { /* private mode */ }
     set({ tourStep });
   },
-  valueTags: true,
+  valueTags: false, // off by default; the Values switch on 02 Run shows them
   setValueTags: (valueTags) => set({ valueTags }),
 }));
 
