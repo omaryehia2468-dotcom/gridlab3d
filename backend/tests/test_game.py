@@ -40,7 +40,7 @@ def test_learning_series_answers_are_the_solvers():
             assert len(c["t"]) == len(c["f_hz"]) > 10
             outcomes.add(c["outcome"])
         if r["mode"] == "single":
-            assert r["answer"] == r["cases"][0]["outcome"] and r["answer"] in r["choices"]
+            assert r["answer"] == r["cases"][0]["outcome"] and r["answer"] in [c["id"] for c in r["choices"]]
         else:
             stable = [c["label"] for c in r["cases"] if c["outcome"] == "stable"]
             assert stable == [r["answer"]]

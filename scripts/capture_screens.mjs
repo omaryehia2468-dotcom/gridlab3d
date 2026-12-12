@@ -184,10 +184,25 @@ const EXPLAIN = `(async () => { ${G} S.getState().loadPreset("A"); await wait(50
 const GAME = `(async () => { const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const B = (t) => [...document.querySelectorAll('button')].find(b => b.textContent.trim().startsWith(t));
   const until = async (f) => { for (let i = 0; i < 150 && !f(); i++) await wait(200); };
-  await until(() => document.querySelector('.game__mode')); document.querySelector('.game__mode').click();
-  for (const g of ["Stable", "Unstable"]) { await until(() => B(g)); B(g).click(); await until(() => B("Next round") && !B("Next round").disabled); B("Next round").click(); }
+  const T = (t) => [...document.querySelectorAll('.game__tile')].find(b => b.innerText.includes(t));
+  await until(() => document.querySelector('.game__mode--numbers')); document.querySelector('.game__mode--numbers').click();
+  for (const g of ["Stable", "Unstable"]) { await until(() => T(g)); T(g).click(); await until(() => B("Next round") && !B("Next round").disabled); B("Next round").click(); }
   await until(() => document.querySelectorAll('button.game__case').length === 2); document.querySelectorAll('button.game__case')[0].click();
   await wait(3500); document.querySelector('.page--game').scrollTop = 0; await wait(500); })()`;
+// A-44 plain rounds: the story's first "fix the station" round answered, and a "spot the part" round before the guess
+const GAME_STORY = (stop, answer) => `(async () => { const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const B = (t) => [...document.querySelectorAll('button')].find(b => b.textContent.trim().startsWith(t));
+  const until = async (f) => { for (let i = 0; i < 150 && !f(); i++) await wait(200); };
+  await until(() => document.querySelector('.game__mode--story')); document.querySelector('.game__mode--story').click();
+  for (let k = 0; k < 20; k++) {
+    await until(() => document.querySelector('.game__tile') || document.querySelector('.game__stage.is-find'));
+    if (document.querySelector('.game__round--${stop}')) break;
+    if (document.querySelector('.game__stage.is-find')) window.__gl.useLab.getState().select("turbine", 0); else document.querySelector('.game__tile').click();
+    await until(() => B("Next round") && !B("Next round").disabled); B("Next round").click();
+  }
+  await wait(3000);
+  ${answer ? `[...document.querySelectorAll('.game__tile')].find(b => b.innerText.includes(${JSON.stringify(answer)})).click(); await wait(3500);` : ""}
+  window.scrollTo(0, 0); await wait(400); })()`;
 const LEARN = `(async () => { ${G} await wait(1500); for (let i = 0; i < 3; i++) { ${BTN(".ex__nav button", "Next step")} await wait(300); } await wait(800); })()`;
 const RUN_PRESET = (id) => `(async () => { ${G} S.getState().loadPreset("${id}"); await wait(800); L.getState().setCustom(false); ${PLAY_TO(19.5)} })()`;
 const SIX_RUN = `(async () => { ${G} S.getState().loadPreset("B"); await wait(400); L.getState().setCustom(true); for (let i = 0; i < 4; i++) S.getState().addUnit(0);
@@ -221,6 +236,9 @@ const UI_SHOTS = [
   ["ui_07_learn_1440x900", 1440, 900, "#lab/learn", 3000, false, LEARN],
   ["ui_24_explain_1440x900", 1440, 900, "#lab/run", 6000, false, EXPLAIN],
   ["ui_25_game_1440x900", 1440, 900, "#lab/game", 3000, false, GAME],
+  ["ui_26_game_menu_1440x900", 1440, 900, "#lab/game", 2500, false, null],
+  ["ui_27_game_fix_1440x900", 1440, 900, "#lab/game", 2500, false, GAME_STORY("fix", "Make the droop gentler")],
+  ["ui_28_game_part_1440x900", 1440, 900, "#lab/game", 2500, false, GAME_STORY("part", null)],
   ["ui_08_setup_1280x720", 1280, 720, "#lab/setup", 3000, false, SETUP_R],
   ["ui_09_run_1280x720", 1280, 720, "#lab/run", 9000, false, POPOVER],
   ["ui_10_setup_1280x600_short", 1280, 600, "#lab/setup", 3000, false, SETUP_R],

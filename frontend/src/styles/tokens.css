@@ -68,3 +68,49 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-ui: 1ms; --dur-scene: 1ms; --dur-press: 1ms; }
 }
+
+/* Game theme (A-44): the stability game has its own night-time "control room" look so the lab keeps its exhibit
+   style. Scoped to .page--game, which also re-points the shared tokens (ink, paper, rules) so the chart, buttons
+   and 3D labels inside the game read on the dark background.
+   Contrast (WCAG) on --game-bg: ink 15.7:1 · ink-2 9.4:1 · butter 14.5:1 · mint 11.3:1 · coral 8.1:1; on --game-panel:
+   ink-2 8.0:1 · coral 6.6:1 · mint 9.2:1 · sky 8.1:1 · lilac 7.8:1; dark text (--game-bg) on every tile colour ≥ 8.1:1. */
+.page--game {
+  --game-bg: #15171f;
+  --game-bg-2: #1c1f2b;
+  --game-panel: #242838;
+  --game-panel-2: #2d3246;
+  --game-ink: #f2f0e6;
+  --game-ink-2: rgba(242, 240, 230, 0.76);
+  --game-rule: rgba(242, 240, 230, 0.14);
+  --game-butter: #f6e8a7;
+  --game-mint: #7be0bd;
+  --game-coral: #ff8f7e;
+  --game-sky: #9cc2ff;
+  --game-lilac: #cdb0ff;
+  --game-peach: #ffc999;
+  --game-glow: rgba(246, 232, 167, 0.22);
+
+  --ink: var(--game-ink);
+  --ink-2: var(--game-ink-2);
+  --paper: var(--game-panel);
+  --paper-2: var(--game-bg-2);
+  --rule: var(--game-rule);
+  --rule-strong: rgba(242, 240, 230, 0.34);
+  --error: var(--game-coral);
+  --accent: var(--game-butter);
+  --accent-ink: var(--game-bg);
+  --radius: 14px;
+}
+/* the 3D station inside the game keeps the lab's own colours (its labels sit on the light stage) */
+.page--game .game__stage {
+  --ink: var(--olive);
+  --ink-2: #5f5f58;
+  --paper: var(--alabaster);
+  --paper-2: #e8e5d8;
+  --rule: rgba(59, 60, 54, 0.2);
+  --rule-strong: rgba(59, 60, 54, 0.55);
+  --accent: var(--butter);
+  --accent-ink: var(--olive);
+  --error: #a3302a;
+  --radius: 0;
+}

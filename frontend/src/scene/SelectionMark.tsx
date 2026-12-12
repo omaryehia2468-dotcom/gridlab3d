@@ -42,6 +42,7 @@ export function SelectionMark() {
   const unit = useLab((s) => s.unit);
   const hoveredUnit = useLab((s) => s.hoveredUnit);
   const nUnits = useSim((s) => s.scenario.units.length);
+  const quiz = useLab((s) => s.quizParts); // game "spot the part": the circle stays, the name is hidden
   const params = useParams(unit);
   const a = selected ? anchorFor(selected, unit) : null;
   const loop = useMemo(() => (selected ? penLoop(anchorFor(selected, unit).c, anchorFor(selected, unit).r, selected.length, unit) : null), [selected, unit]);
@@ -59,17 +60,21 @@ export function SelectionMark() {
             color={BUTTER}
             lineWidth={1.5}
           />
-          <Tag position={[a.c[0], a.h, a.c[1]]} className="scene-tag--selected" occlusion="dim">
-            <b>N°{PARTS[selected].no}</b> {rich(PARTS[selected].name)}{nUnits > 1 && PER_UNIT.includes(selected) ? ` · U${unit + 1}` : ""}
-            {partParams(PARTS[selected].params, useSim.getState().scenario).map((k) => (
-              <span key={k} className="scene-tag__val">
-                {rich(PARAMS[k].symbol)} {fmt(params[k])} {PARAMS[k].unit}
-              </span>
-            ))}
-          </Tag>
+          {quiz ? (
+            <Tag position={[a.c[0], a.h, a.c[1]]} className="scene-tag--selected" occlusion="dim"><b>?</b></Tag>
+          ) : (
+            <Tag position={[a.c[0], a.h, a.c[1]]} className="scene-tag--selected" occlusion="dim">
+              <b>N°{PARTS[selected].no}</b> {rich(PARTS[selected].name)}{nUnits > 1 && PER_UNIT.includes(selected) ? ` · U${unit + 1}` : ""}
+              {partParams(PARTS[selected].params, useSim.getState().scenario).map((k) => (
+                <span key={k} className="scene-tag__val">
+                  {rich(PARAMS[k].symbol)} {fmt(params[k])} {PARAMS[k].unit}
+                </span>
+              ))}
+            </Tag>
+          )}
         </group>
       )}
-      {hovered && (hovered !== selected || hoveredUnit !== unit) && <HoverTag id={hovered} unit={hoveredUnit} />}
+      {!quiz && hovered && (hovered !== selected || hoveredUnit !== unit) && <HoverTag id={hovered} unit={hoveredUnit} />}
     </>
   );
 }

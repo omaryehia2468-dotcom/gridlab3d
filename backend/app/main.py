@@ -7,10 +7,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.scenarios import ADVANCED, FUNDAMENTALS
-from app import challenges, explain, game
+from app import challenges, explain, game, game_plain
 from app.schemas import AnalysisResult, Challenge, ChallengeRequest, ChallengeResult, Scenario, SimulateRequest, SimulationResult
 from app.solvers import service
 
@@ -84,10 +84,11 @@ def explain_run(req: ExplainRequest) -> dict:
 
 
 class GameRoundRequest(BaseModel):
-    kind: Literal["learn", "random"]
-    index: int = 0   # learning series: which round
-    level: int = 1   # random rounds: 1 far from the stability limit, 3 close to it
-    seed: int = 0    # random rounds: the same seed gives the same round
+    kind: Literal["learn", "random", "story", "mix"]
+    index: int = 0   # learning (numbers) or story series: which round
+    level: int = 1   # random and mix rounds: 1 far from the stability limit, 3 close to it
+    seed: int = 0    # random and mix rounds: the same seed gives the same round
+    avoid: list[str] = Field(default_factory=list, max_length=200)  # mix: round ids already played
 
 
 @app.post("/api/game/round")
@@ -96,6 +97,12 @@ def game_round(req: GameRoundRequest) -> dict:
     try:
         if req.kind == "learn":
             return game.learn_round(req.index, ADVANCED_ENABLED)
+        if req.kind == "story":
+            return game_plain.story_round(req.index, ADVANCED_ENABLED)
+        if req.kind == "mix":
+            kind = game_plain.mix_kind(req.seed)
+            if kind != "stability":
+                return game_plain.mix_round(kind, req.seed, req.avoid, ADVANCED_ENABLED)
         return game.random_round(req.level, req.seed, ADVANCED_ENABLED)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e

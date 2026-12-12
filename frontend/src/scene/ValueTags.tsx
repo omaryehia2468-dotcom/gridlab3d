@@ -100,7 +100,8 @@ export function ValueTags() {
   const unit = useLab((s) => s.unit);
   const sc = useSim((s) => s.scenario);
   const params = useParams(unit);
-  if (!on || selected) return null;
+  const quiz = useLab((s) => s.quizParts);
+  if (!on || selected || quiz) return null;
   const parts: PartId[] = ["speedChanger", "governor", "turbine", "rotor", "droop", "exciter", "load"];
   if (sc.module === "advanced") parts.push("agc");
   if ((sc.tie_lines?.length ?? 0) > 0) parts.push("tieLine");

@@ -136,7 +136,8 @@ function Cabinet({ position, label, parts, live: kind }: { position: [number, nu
   const ctxShow = useCtxLabel(...parts);
   const dense = useDenseAvr();
   const selected = useLab((s) => s.selected != null);
-  const show = ctxShow && !(dense && kind === "vt" && !selected);
+  const quiz = useLab((s) => s.quizParts); // game "spot the part": "AVR" / "LFC" would name the answer
+  const show = ctxShow && !quiz && !(dense && kind === "vt" && !selected);
   const ctx = useUnitCtx(); // read here: the Html label renders in its own root, outside UnitContext
   const unitId = ctx?.unitId;
   const areaId = ctx?.areaId;
@@ -221,7 +222,8 @@ function BusAndLoads({ from, to, letters }: { from: number; to: number; letters:
   const loadCtx = useCtxLabel("load");
   const compact = useCompact();
   const loadSelected = useLab((s) => s.selected === "load");
-  const loadLabels = loadCtx && (!compact || loadSelected);
+  const quiz = useLab((s) => s.quizParts); // game "spot the part": the letters name the loads
+  const loadLabels = loadCtx && !quiz && (!compact || loadSelected);
   const busXs = [BUS.x - 0.3, BUS.x, BUS.x + 0.3];
   const busY = 3.2;
   const n = to - from + 1;

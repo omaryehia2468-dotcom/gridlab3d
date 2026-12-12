@@ -45,6 +45,8 @@ interface LabState {
   setValueTags: (v: boolean) => void;
   sound: boolean;              // 02 Run: turbine hum whose pitch follows the solver frequency (display only, sim/sound.ts)
   setSound: (v: boolean) => void;
+  quizParts: boolean;          // game "spot the part": the 3D scene hides part names and value tags
+  setQuizParts: (v: boolean) => void;
 }
 
 export type Step = "setup" | "run" | "results" | "learn";
@@ -117,5 +119,7 @@ export const useLab = create<LabState>((set) => ({
   setValueTags: (valueTags) => set({ valueTags }),
   sound: false, // off by default: audio starts only when the user switches it on
   setSound: (sound) => set({ sound }),
+  quizParts: false,
+  setQuizParts: (quizParts) => set({ quizParts }),
 }));
 

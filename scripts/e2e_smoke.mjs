@@ -21,6 +21,7 @@ const noOverflow = "document.documentElement.scrollWidth <= innerWidth + 1";
 
 // v1.1 step-by-step lab: 01 Setup (#lab/setup) → 02 Run (#lab/run) → 03 Analysis (#lab/results) → 04 Learn (#lab/learn).
 const W = "const wait = (ms) => new Promise(r => setTimeout(r, ms));";
+const tile = (text) => `[...document.querySelectorAll('.game__tile')].find(b => b.innerText.includes(${JSON.stringify(text)}))`;
 const btn = (text) => `[...document.querySelectorAll('button')].find(b => b.textContent.trim().startsWith(${JSON.stringify(text)}))`;
 const tab = (text) => `[...document.querySelectorAll('[role=tab]')].find(b => b.textContent.trim() === ${JSON.stringify(text)})`;
 const fitsV = "document.documentElement.scrollHeight <= innerHeight + 1";
@@ -163,14 +164,30 @@ const CHECKS = [
     return { ok: hiddenAfterSkip && onSetup && exampleA && skipped, detail: { hiddenAfterSkip, onSetup, exampleA, skipped } }; })()`],
   ["stability_game", 1440, 900, "", 2500, false, false, `(async () => { ${G}
     ${btn("Play: Stable or not?")}.click(); ${until("location.hash === '#lab/game' && document.querySelector('.game__mode')")}
-    document.querySelector('.game__mode').click(); ${until("document.querySelector('.game__q')", 30000)}
+    document.querySelector('.game__mode--numbers').click(); ${until("document.querySelector('.game__q')", 30000)}
     const first = document.querySelector('.game__knob').innerText.includes("0.05 pu") && /stay stable/.test(document.querySelector('.game__q').innerText);
-    ${btn("Stable")}.click(); ${until("document.querySelector('.game__verdict')")} await wait(3000);
-    const right = /Right/.test(document.querySelector('.game__verdict').innerText) && /Score 1 \\/ 1/.test(document.querySelector('.game__bar').innerText);
+    ${tile("Stable")}.click(); ${until("document.querySelector('.game__verdict')")} await wait(3000);
+    const right = /Right/i.test(document.querySelector('.game__verdict').innerText) && /Score 1/.test(document.querySelector('.game__hud').innerText);
     const drawn = document.querySelectorAll('.game__chart svg polyline').length > 0 && /59\\.42 Hz/.test(document.querySelector('.game__out').innerText);
-    ${btn("Open in the lab")}.click(); ${until("location.hash === '#lab/run'")}
+    ${btn("Open this run in the lab")}.click(); ${until("location.hash === '#lab/run'")}
     const lab = L.getState().custom && S.getState().scenario.units[0].R_pu_own === 0.05 && /^Game:/.test(S.getState().scenario.title);
     return { ok: first && right && drawn && lab, detail: { first, right, drawn, lab } }; })()`],
+  ["game_plain_rounds", 1440, 900, "#lab/game", 2500, false, false, `(async () => { ${G}
+    ${until("document.querySelector('.game__mode--story')")} document.querySelector('.game__mode--story').click();
+    ${until("document.querySelector('.game__tile')", 30000)}
+    const story = /factory/.test(document.querySelector('.game__story').innerText) && !document.querySelector('.game__ctx');
+    ${tile("It dips, then settles a little below 60 Hz")}.click(); ${until("document.querySelector('.game__verdict')")} await wait(3000);
+    const whatif = /Right/i.test(document.querySelector('.game__verdict').innerText) && document.querySelectorAll('.game__chart svg polyline').length > 0;
+    ${btn("Next round")}.click(); ${until("document.querySelector('.game__round--quiz .game__tile')", 30000)}
+    ${tile("The kinetic energy stored in the spinning rotors")}.click(); ${until("document.querySelector('.game__verdict')")}
+    const quiz = /Right/i.test(document.querySelector('.game__verdict').innerText) && /p\\. 6/.test(document.querySelector('.game__source').innerText);
+    ${btn("Next round")}.click(); ${until("document.querySelector('.game__round--part .game__tile') && document.querySelector('.scene-tag--selected')", 30000)}
+    const hidden = L.getState().quizParts && L.getState().selected === 'governor' && document.querySelector('.scene-tag--selected').innerText.trim() === '?';
+    ${tile("Governor & steam valve")}.click(); ${until("document.querySelector('.game__verdict')")} await wait(600);
+    const named = /Right/i.test(document.querySelector('.game__verdict').innerText) && !L.getState().quizParts && /Governor/.test(document.querySelector('.scene-tag--selected')?.innerText ?? '');
+    ${btn("Menu")}.click(); await wait(400);
+    const reset = !L.getState().quizParts && L.getState().selected === null;
+    return { ok: story && whatif && quiz && hidden && named && reset, detail: { story, whatif, quiz, hidden, named, reset } }; })()`],
   ["add_and_remove_units", 1440, 900, "#lab/setup", 3000, false, false, `(async () => { ${G}
     S.getState().loadPreset("B"); await wait(500); const n0 = S.getState().scenario.units.length;
     for (let i = 0; i < 4; i++) S.getState().addUnit(0); await wait(600); const n6 = S.getState().scenario.units.length;

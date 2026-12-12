@@ -13,17 +13,30 @@ export type RootLocus = S["RootLocus"];
 export type Challenge = S["Challenge"];
 export type ChallengeResult = S["ChallengeResult"];
 
-/* Stability game (A-43): one round, every case run by the solver; "answer" is its verdict. */
-export type Outcome = "stable" | "unstable" | "marginal" | "indeterminate" | "blackout";
+/* Stability game (A-43, A-44): one round; every run is the solver's and "answer" is its verdict (or, for the concept
+   quiz and "spot the part", the fact the round asks about). */
+export type GameMode = "single" | "pair" | "whatif" | "versus" | "fix" | "quiz" | "part";
+export interface GameChoice { id: string; label: string }
 export interface GameCase {
-  label: string; knob: string; value: string; context: { name: string; value: string }[]; outcome: Outcome; what: string;
-  t: number[]; f_hz: number[]; nadir_hz: number; end_hz: number; blackout_t_s: number | null; stopped: string | null; scenario: Scenario;
+  label: string; outcome: string; t: number[]; f_hz: number[]; f2_hz?: number[]; nadir_hz: number; end_hz: number;
+  blackout_t_s: number | null; scenario: Scenario;
+  // numbers rounds (A-43)
+  knob?: string; value?: string; context?: { name: string; value: string }[]; what?: string; stopped?: string | null;
+  // plain rounds (A-44)
+  desc?: string; fixed?: boolean;
 }
 export interface GameRound {
-  kind: "learn" | "random"; mode: "single" | "pair"; knob: string; knob_name: string; preset: string; preset_title: string;
-  question: string; choices: Outcome[]; answer: string | null; why: string; cases: GameCase[];
+  id: string; kind: "learn" | "random" | "story" | "mix"; mode: GameMode;
+  question: string; choices: GameChoice[]; answer: string | null; why?: string; cases?: GameCase[];
+  story?: string; results?: Record<string, GameCase>; goal?: string; region2?: boolean; source?: string;
+  task?: "name" | "find"; part?: string;
+  knob?: string; knob_name?: string; preset?: string; preset_title?: string;
   index?: number; total?: number; level?: number; seed?: number;
 }
+export type GameRequest =
+  | { kind: "learn" | "story"; index: number }
+  | { kind: "random"; level: number; seed: number }
+  | { kind: "mix"; level: number; seed: number; avoid: string[] };
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -57,7 +70,7 @@ export const api = {
   },
   checkChallenge: (challenge_id: string, scenario: Scenario, signal?: AbortSignal) =>
     post<ChallengeResult>("/api/challenge/check", { challenge_id, scenario }, signal),
-  gameRound: (req: { kind: "learn" | "random"; index?: number; level?: number; seed?: number }, signal?: AbortSignal) =>
+  gameRound: (req: GameRequest, signal?: AbortSignal) =>
     post<GameRound>("/api/game/round", req, signal),
   health: async () => (await fetch("/api/health")).json() as Promise<{ status: string; version: string; advanced_enabled: boolean; explainer?: string }>,
   /** The run in plain words (A-42): solver facts, worded by Gemini when the server has a key, else by a template. */

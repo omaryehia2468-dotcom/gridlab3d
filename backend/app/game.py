@@ -200,13 +200,14 @@ def _why(k: Knob, cases: list[dict]) -> str:
     return text
 
 
-def _choices(k: Knob) -> list[str]:
-    return ["stable", "unstable", "blackout"] if k.bad == "blackout" else ["stable", "unstable"]
+def _choices(k: Knob) -> list[dict]:
+    ids = ["stable", "unstable", "blackout"] if k.bad == "blackout" else ["stable", "unstable"]
+    return [{"id": i, "label": i.capitalize()} for i in ids]
 
 
 def _round(k: Knob, values: list[float], **extra) -> dict:
     cases = [_case(k, v, "AB"[i] if len(values) > 1 else "") for i, v in enumerate(values)]
-    rnd = {"mode": "single" if len(cases) == 1 else "pair", "knob": k.id, "knob_name": k.name, "preset": k.preset,
+    rnd = {"mode": "single" if len(cases) == 1 else "pair", "id": f"numbers:{k.id}", "knob": k.id, "knob_name": k.name, "preset": k.preset,
            "preset_title": PRESETS[k.preset].title, "cases": cases, "why": _why(k, cases), "choices": _choices(k), **extra}
     if len(cases) == 1:
         rnd["question"] = "Will this run stay stable?" if k.bad == "unstable" else "What happens after the trip?"
@@ -215,6 +216,7 @@ def _round(k: Knob, values: list[float], **extra) -> dict:
         good = [i for i, c in enumerate(cases) if c["outcome"] == "stable"]
         rnd["question"] = ("Which one stays stable?" if k.bad == "unstable" else "Which one keeps the lights on?")
         rnd["answer"] = cases[good[0]]["label"] if len(good) == 1 else None
+        rnd["choices"] = [{"id": c["label"], "label": c["label"]} for c in cases]
     return rnd
 
 

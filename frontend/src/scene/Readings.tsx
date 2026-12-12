@@ -60,7 +60,8 @@ export function ReadingTags() {
   const unit = useLab((s) => s.unit);
   useLive((s) => s.frame);
   const sc = useSim((s) => s.scenario);
-  if (!on || selected) return null;
+  const quiz = useLab((s) => s.quizParts); // game "spot the part": the labels would name the machines
+  if (!on || selected || quiz) return null;
   const n = sc.units.length;
   const split = areaSplit();
   // with many units only the selected unit carries a generator reading, so the scene stays readable
