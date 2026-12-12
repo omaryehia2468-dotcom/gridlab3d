@@ -21,8 +21,7 @@ from pathlib import Path
 from app.schemas import Scenario
 from app.solvers import service
 
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
-GEMINI_REVISION = "2026-05-20"
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_MODEL = "gemini-3.8-flash"  # free tier (ai.google.dev pricing, read 12 Dec 2026); GEMINI_MODEL overrides
 TIMEOUT_S = 25
 MAX_CHARS = 1600
@@ -189,30 +188,37 @@ def numbers_ok(text: str, fs: list[str]) -> tuple[bool, list[str]]:
     return not bad, bad
 
 
-def _gemini(fs: list[str], key: str) -> str:
-    body = {
-        "model": model_name(),
-        "system_instruction": SYSTEM,
-        "input": "FACTS:\n- " + "\n- ".join(fs) + "\n\nExplain this run.",
-        "generation_config": {"thinking_level": "low", "max_output_tokens": 800},
-        "store": False,
-    }
-    req = urllib.request.Request(GEMINI_URL, data=json.dumps(body).encode("utf-8"), method="POST", headers={
-        "x-goog-api-key": key, "Content-Type": "application/json", "Api-Revision": GEMINI_REVISION})
+def _post(url: str, body: dict, headers: dict) -> dict:
+    """POST JSON; logs (never the key) when the reply starts and ends, so a slow call shows where the time goes."""
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
+                                 headers={"Content-Type": "application/json", **headers})
+    name = url.rsplit("/", 1)[-1]
     t0 = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
-            data = json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:  # logged for the server logs: status and Google's message, never the key
-        print(f"explain: Gemini HTTP {e.code} after {time.monotonic() - t0:.1f} s: {e.read()[:300]!r}", file=sys.stderr)
+            t1 = time.monotonic()
+            raw = r.read()
+    except urllib.error.HTTPError as e:  # status and Google's message, never the key
+        print(f"explain: {name} HTTP {e.code} after {time.monotonic() - t0:.1f} s: {e.read()[:300]!r}", file=sys.stderr)
         raise
     except Exception as e:
-        print(f"explain: Gemini {type(e).__name__} after {time.monotonic() - t0:.1f} s", file=sys.stderr)
+        print(f"explain: {name} {type(e).__name__} after {time.monotonic() - t0:.1f} s", file=sys.stderr)
         raise
-    print(f"explain: Gemini answered in {time.monotonic() - t0:.1f} s, status {data.get('status')}", file=sys.stderr)
-    texts = [c.get("text", "") for s in data.get("steps", []) if s.get("type") == "model_output"
-             for c in s.get("content", []) if c.get("type") == "text"]
-    return "\n\n".join(t.strip() for t in texts if t.strip())
+    print(f"explain: {name} headers after {t1 - t0:.1f} s, body after {time.monotonic() - t0:.1f} s, "
+          f"{len(raw)} bytes", file=sys.stderr)
+    return json.loads(raw.decode("utf-8"))
+
+
+def _gemini(fs: list[str], key: str) -> str:
+    """Gemini's generateContent: system instruction plus the facts; low thinking, as the task only rewords."""
+    body = {
+        "systemInstruction": {"parts": [{"text": SYSTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": "FACTS:\n- " + "\n- ".join(fs) + "\n\nExplain this run."}]}],
+        "generationConfig": {"maxOutputTokens": 800, "thinkingConfig": {"thinkingLevel": "low"}},
+    }
+    data = _post(f"{GEMINI_BASE}/models/{model_name()}:generateContent", body, {"x-goog-api-key": key})
+    parts = (data.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+    return "\n\n".join(p["text"].strip() for p in parts if p.get("text") and not p.get("thought"))
 
 
 _cache: dict[str, dict] = {}
