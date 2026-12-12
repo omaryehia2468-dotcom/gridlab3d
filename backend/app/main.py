@@ -5,10 +5,12 @@ import os
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from typing import Literal
+
 from pydantic import BaseModel
 
 from app.scenarios import ADVANCED, FUNDAMENTALS
-from app import challenges, explain
+from app import challenges, explain, game
 from app.schemas import AnalysisResult, Challenge, ChallengeRequest, ChallengeResult, Scenario, SimulateRequest, SimulationResult
 from app.solvers import service
 
@@ -79,6 +81,24 @@ def explain_run(req: ExplainRequest) -> dict:
     """The run in plain words: solver facts, worded by Gemini when a key is set, else by a template (A-42)."""
     _gate(req.scenario)
     return explain.explain(req.scenario, req.use_ai)
+
+
+class GameRoundRequest(BaseModel):
+    kind: Literal["learn", "random"]
+    index: int = 0   # learning series: which round
+    level: int = 1   # random rounds: 1 far from the stability limit, 3 close to it
+    seed: int = 0    # random rounds: the same seed gives the same round
+
+
+@app.post("/api/game/round")
+def game_round(req: GameRoundRequest) -> dict:
+    """One round of the stability game (A-43): the solver runs every case; the answer is its verdict."""
+    try:
+        if req.kind == "learn":
+            return game.learn_round(req.index, ADVANCED_ENABLED)
+        return game.random_round(req.level, req.seed, ADVANCED_ENABLED)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
 
 
 @app.get("/api/challenges", response_model=list[Challenge])

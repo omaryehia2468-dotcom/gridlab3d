@@ -992,3 +992,47 @@ p.badge { margin: 0; justify-self: start; font-size: var(--step--1); }
 .scene-tag__live.scene-tag__alarm { color: var(--error); }
 .tripchg { display: inline-flex; align-items: center; gap: 6px; }
 .tripchg select { font: inherit; }
+
+/* Stability game (A-43): "Stable or not?" — guess, then the solver's frequency draws itself */
+.hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.hero__game { animation: rise 900ms var(--ease-out) both 600ms; background: transparent; color: inherit; border-color: currentColor; }
+@media (hover: hover) { .hero__game:hover { background: var(--butter); color: var(--olive-deep); border-color: var(--butter); } }
+.page--game { padding: 20px var(--gutter) 40px; }
+.game__menu { max-width: 54rem; }
+.game__lede { max-width: 46rem; font-size: var(--step-1); line-height: 1.45; margin: 4px 0 18px; }
+.game__modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 12px; }
+.game__mode { display: grid; gap: 6px; text-align: left; padding: 16px 18px; border: 1px solid var(--rule-strong); background: var(--paper); }
+.game__mode b { font: 400 var(--step-2) / 1.1 var(--font-serif); }
+.game__mode span:last-child { color: var(--ink-2); font-size: var(--step--1); }
+@media (hover: hover) { .game__mode:hover { background: var(--butter); border-color: var(--ink); } }
+.game__bar { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 8px 0; margin-bottom: 14px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: var(--step--1); color: var(--ink-2); }
+.game__bar b { color: var(--ink); }
+.game__wait { color: var(--ink-2); animation: explainPulse 1.6s ease-in-out infinite; }
+.game__round { max-width: 62rem; }
+.game__q { margin: 0; font: 400 var(--step-3) / 1.05 var(--font-serif); }
+.game__from { margin: 6px 0 14px; color: var(--ink-2); }
+.game__cases { display: grid; gap: 12px; }
+.game__cases.is-pair { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+.game__case { position: relative; display: grid; gap: 8px; text-align: left; padding: 14px 16px; border: 1px solid var(--rule-strong); background: var(--paper); color: inherit; }
+button.game__case { cursor: pointer; }
+@media (hover: hover) { button.game__case:hover { border-color: var(--ink); background: var(--butter); } }
+.game__case.is-picked { outline: 2px solid var(--ink); outline-offset: -2px; }
+.game__case.is-unstable, .game__case.is-blackout { border-color: var(--error); }
+.game__label { position: absolute; top: 10px; right: 14px; font: 400 var(--step-3) / 1 var(--font-serif); color: var(--ink-2); }
+.game__knob { font-size: var(--step-1); }
+.game__knob b { font-variant-numeric: tabular-nums; }
+.game__ctx { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 4px 16px; margin: 0; font-size: var(--step--1); }
+.game__ctx div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--rule); padding: 2px 0; }
+.game__ctx dt { color: var(--ink-2); }
+.game__ctx dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.game__out { margin: 4px 0 0; }
+.game__choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.game__choice { min-width: 9rem; justify-content: center; font-weight: 600; }
+@media (hover: hover) { .game__choice:hover { background: var(--butter); border-color: var(--ink); } }
+.game__hint { margin: 14px 0 0; color: var(--ink-2); }
+.game__verdict { margin: 18px 0 8px; font: 400 var(--step-2) / 1.15 var(--font-serif); }
+.game__verdict.is-right::before { content: "✓ "; }
+.game__verdict.is-wrong::before { content: "✕ "; color: var(--error); }
+.game__chart { max-width: 46rem; }
+.game__why { max-width: 46rem; line-height: 1.5; }
+.game__after { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }

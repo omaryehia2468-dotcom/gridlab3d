@@ -11,7 +11,7 @@ const POSTER = "/media/turbine-poster.jpg";
 /* Playback speed requested by Jean (2026-11-27): 12 s source plays in 8 s. The file itself is untouched. */
 const PLAYBACK_RATE = 1.5;
 
-export function Hero({ leaving, onEnter }: { leaving: boolean; onEnter: () => void }) {
+export function Hero({ leaving, onEnter, onGame }: { leaving: boolean; onEnter: () => void; onGame: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const cta = useRef<HTMLButtonElement>(null);
   const [mode, setMode] = useState<"video" | "poster">(() =>
@@ -65,9 +65,14 @@ export function Hero({ leaving, onEnter }: { leaving: boolean; onEnter: () => vo
         <h1 className="hero__title">GRIDLAB&nbsp;3D</h1>
         <p className="hero__line">Power in <em>motion.</em></p>
         <p className="hero__lede">An interactive laboratory for exploring the dynamics and control of electrical power systems.</p>
-        <button ref={cta} className="btn btn--primary hero__cta" onClick={onEnter}>
-          Enter Laboratory <span aria-hidden>→</span>
-        </button>
+        <div className="hero__ctas">
+          <button ref={cta} className="btn btn--primary hero__cta" onClick={onEnter}>
+            Enter Laboratory <span aria-hidden>→</span>
+          </button>
+          <button className="btn hero__game" onClick={onGame} title="Guess whether a run stays stable, then watch the solver's answer">
+            Play: Stable or not?
+          </button>
+        </div>
 
         <nav className="hero__tour" aria-label="How it works: one explainer video per component">
           <div className="hero__tourhead">

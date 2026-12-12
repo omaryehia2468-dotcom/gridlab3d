@@ -48,7 +48,7 @@ export function Coach() {
       <aside className="coach coach--run" aria-label="First run, step 3 of 3">
         <p className="coach__k">3 / 3 · What happened</p>
         <p>The load took more power than the turbine gave, so the rotor slowed and the frequency fell. The governor saw the drop and opened the steam valve; the load also eased off a little at the lower frequency. Supply and demand balance again, but slightly below 60 Hz: droop control alone leaves that small error. The sentence at the bottom gives the numbers.</p>
-        <p>Next: scroll down for the graphs, or pause and open <b>Change values</b> (top right) to try your own.</p>
+        <p>Next: scroll down for the graphs, or pause and open <b>Change values</b> (tab on the right edge) to try your own.</p>
         <div className="coach__row"><button className="btn" onClick={() => setStep(-1)}>Got it</button></div>
       </aside>
     );

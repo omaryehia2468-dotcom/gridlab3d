@@ -10,6 +10,8 @@ import { RunPage } from "./pages/RunPage";
 import { Coach } from "./ui/Coach";
 import { ResultsPage } from "./pages/ResultsPage";
 import { LearnPage } from "./pages/LearnPage";
+import { GamePage } from "./pages/GamePage";
+import type { Route } from "./state/store";
 
 /* v1.1 step-by-step lab: 01 Setup → 02 Run → 03 Analysis → 04 Learn, one page each, under #lab/<step>.
    The route lives in the lab store; the hash follows it (back/forward work) and v1.0 deep links map to a step. */
@@ -33,10 +35,10 @@ export function App() {
     if (deep) setPhase("lab");
   }, [deep, setPhase]);
 
-  const enter = useCallback(() => {
+  const enter = useCallback((to: Route = "setup") => {
     setEntered(true);
     setPhase("transition");
-    go("setup");
+    go(to);
   }, [setPhase, go]);
 
   /* Hash ↔ route. The first write replaces (normalising a v1.0 link such as #lab?view=station to #lab/run, which keeps
@@ -87,7 +89,7 @@ export function App() {
 
   return (
     <>
-      {phase !== "lab" && <Hero leaving={phase === "transition" && ready} onEnter={enter} />}
+      {phase !== "lab" && <Hero leaving={phase === "transition" && ready} onEnter={() => enter("setup")} onGame={() => enter("game")} />}
       {entered && (
         <div className={`app${phase === "lab" ? " is-live" : " is-intro"}`} id="lab" aria-hidden={phase === "hero"}>
           <TopBar />
@@ -96,6 +98,7 @@ export function App() {
             {route === "run" && <RunPage onReady={() => setLabReady(true)} />}
             {route === "results" && <ResultsPage />}
             {route === "learn" && <LearnPage />}
+            {route === "game" && <GamePage />}
           </main>
           <DiagramDialog />
           <Coach />

@@ -1,8 +1,8 @@
-import { useLab, ROUTES, type Route } from "../state/store";
+import { useLab, ROUTES, type Step } from "../state/store";
 import { useSim } from "../sim/store";
 
-const LABEL: Record<Route, string> = { setup: "Setup", run: "Run", results: "Analysis", learn: "Learn" };
-const HINT: Record<Route, string> = {
+const LABEL: Record<Step, string> = { setup: "Setup", run: "Run", results: "Analysis", learn: "Learn" };
+const HINT: Record<Step, string> = {
   setup: "Choose a scenario and change the variables",
   run: "Watch the station respond",
   results: "Results in numbers, stability and step-by-step calculations",

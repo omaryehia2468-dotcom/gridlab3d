@@ -11,6 +11,7 @@ export function TopBar() {
   const select = useLab((s) => s.select);
   const setTourStep = useLab((s) => s.setTourStep);
   const goStep = useLab((s) => s.go);
+  const route = useLab((s) => s.route);
   // the guided first run (three cards, ui/Coach) from its first card, at any time
   const guide = () => { goStep("setup"); setTourStep(0); };
   // the backend decides whether Advanced is unlocked (GRIDLAB_ADVANCED; unlocked after the M5 gate)
@@ -52,6 +53,7 @@ export function TopBar() {
       </nav>
       <StepBar />
       <div className="topbar__tools">
+        <button className={`btn btn--quiet${route === "game" ? " is-on" : ""}`} onClick={() => goStep("game")} title="Stable or not? Guess, then watch the solver's answer">Game</button>
         <button className="btn btn--quiet" onClick={guide} title="Guide me through the app: one example run in three short steps">Guide</button>
         <button className="btn btn--quiet" onClick={replayIntro} title="Replay the intro">Intro</button>
       </div>

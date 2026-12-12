@@ -147,7 +147,6 @@ export function RunPage({ onReady }: { onReady: () => void }) {
   const stopReason = useStopReason();
   const sheet = useLab((s) => s.runSheet);
   const setSheet = useLab((s) => s.setRunSheet);
-  const toggle = (k: "diagram" | "values") => setSheet(sheet === k ? "none" : k);
   const graphs = useRef<HTMLElement>(null);
   const page = useRef<HTMLDivElement>(null);
   // the station takes the page height left between the run bar and the transport bar (both can wrap)
@@ -175,8 +174,6 @@ export function RunPage({ onReady }: { onReady: () => void }) {
         </p>
         <Instruments />
         <div className="runbar__tools">
-          <button className={`btn btn--quiet${sheet === "values" ? " is-on" : ""}`} aria-pressed={sheet === "values"} onClick={() => toggle("values")}>Change values</button>
-          <button className={`btn btn--quiet${sheet === "diagram" ? " is-on" : ""}`} aria-pressed={sheet === "diagram"} onClick={() => toggle("diagram")}>Block diagram</button>
           <button className={`switch${valueTags ? " is-on" : ""}`} role="switch" aria-checked={valueTags} onClick={() => setValueTags(!valueTags)} title="Each machine's values as a tag on the station">
             <span className="switch__track" aria-hidden><span className="switch__thumb" /></span>
             Value tags

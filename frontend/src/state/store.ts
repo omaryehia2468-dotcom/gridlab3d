@@ -47,8 +47,11 @@ interface LabState {
   setSound: (v: boolean) => void;
 }
 
-export type Route = "setup" | "run" | "results" | "learn";
-export const ROUTES: Route[] = ["setup", "run", "results", "learn"];
+export type Step = "setup" | "run" | "results" | "learn";
+export const ROUTES: Step[] = ["setup", "run", "results", "learn"];
+/* the four lab steps, plus the stability game (#lab/game), which the intro and the top bar open; it is not a step */
+export type Route = Step | "game";
+const ALL_ROUTES: Route[] = [...ROUTES, "game"];
 
 /* Shareable lab state in the URL (presentation deep links, reproducible review screenshots):
    #lab/run?part=turbine&cutaway=1&values=1&diagram=1. The v1.0 links (#lab?view=station, #lab?part=…, #lab?diagram=1)
@@ -56,7 +59,7 @@ export const ROUTES: Route[] = ["setup", "run", "results", "learn"];
 const q = new URLSearchParams(typeof location !== "undefined" ? location.hash.split("?")[1] ?? location.search : "");
 export function routeFromHash(hash: string): Route {
   const m = /^#lab\/(\w+)/.exec(hash);
-  if (m && (ROUTES as string[]).includes(m[1])) return m[1] as Route;
+  if (m && (ALL_ROUTES as string[]).includes(m[1])) return m[1] as Route;
   const p = new URLSearchParams(hash.split("?")[1] ?? "");
   return p.has("view") || p.has("part") || p.has("diagram") ? "run" : "setup";
 }
@@ -99,7 +102,7 @@ export const useLab = create<LabState>((set) => ({
   go: (route) => set((s) => (s.route === route ? s : { route, hovered: null })),
   custom: false,
   setCustom: (custom) => set({ custom }),
-  runSheet: typeof matchMedia !== "undefined" && matchMedia("(min-width: 1500px)").matches ? "diagram" : "none",
+  runSheet: "none", // 02 Run opens with the side panel closed; its tabs on the right edge open it (team request, v1.5)
   setRunSheet: (runSheet) => set({ runSheet }),
   readings: true,
   setReadings: (readings) => set({ readings }),

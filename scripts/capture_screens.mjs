@@ -172,7 +172,7 @@ const PLAY_TO = (t) => `S.getState().play(); for (let i = 0; i < 160 && !(S.getS
 const RUN_STEP = (extra = "") => `(async () => { ${G} S.getState().loadPreset("A"); await wait(800); L.getState().setCustom(true); S.getState().setUnit(0, { R_pu_own: 0.08 }); await wait(600);
   ${extra} ${PLAY_TO(19.5)} })()`;
 const POPOVER = RUN_STEP(`L.getState().select("droop"); await wait(400);`);
-const SHEET = `(async () => { ${G} S.getState().loadPreset("A"); await wait(800); ${BTN(".runbar button", "Block diagram")} await wait(400);
+const SHEET = `(async () => { ${G} S.getState().loadPreset("A"); await wait(800); ${BTN(".sidetabs button", "Block diagram")} await wait(400);
   L.getState().select("governor"); await wait(3000); })()`;
 const RESULTS = (t = "Results") => `(async () => { ${G} S.getState().loadPreset("A"); await wait(500); S.getState().setUnit(0, { R_pu_own: 0.08 });
   await wait(500); S.getState().setMode("analytical"); await wait(2500); L.getState().go("results"); await wait(1200); ${TAB(t)} await wait(1500); })()`;
@@ -180,6 +180,14 @@ const RESULTS = (t = "Results") => `(async () => { ${G} S.getState().loadPreset(
 const EXPLAIN = `(async () => { ${G} S.getState().loadPreset("A"); await wait(500); S.getState().setMode("analytical"); await wait(2500);
   L.getState().go("results"); await wait(1200); [...document.querySelectorAll('button')].find(b => b.textContent.trim() === "Explain this run")?.click();
   for (let i = 0; i < 60 && !document.querySelector('.explain__text'); i++) await wait(250); await wait(800); })()`;
+// v1.5 stability game (A-43): learning series round 3 (droop 0.02 vs 0.012 pu), answered, both curves drawn
+const GAME = `(async () => { const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const B = (t) => [...document.querySelectorAll('button')].find(b => b.textContent.trim().startsWith(t));
+  const until = async (f) => { for (let i = 0; i < 150 && !f(); i++) await wait(200); };
+  await until(() => document.querySelector('.game__mode')); document.querySelector('.game__mode').click();
+  for (const g of ["Stable", "Unstable"]) { await until(() => B(g)); B(g).click(); await until(() => B("Next round") && !B("Next round").disabled); B("Next round").click(); }
+  await until(() => document.querySelectorAll('button.game__case').length === 2); document.querySelectorAll('button.game__case')[0].click();
+  await wait(3500); document.querySelector('.page--game').scrollTop = 0; await wait(500); })()`;
 const LEARN = `(async () => { ${G} await wait(1500); for (let i = 0; i < 3; i++) { ${BTN(".ex__nav button", "Next step")} await wait(300); } await wait(800); })()`;
 const RUN_PRESET = (id) => `(async () => { ${G} S.getState().loadPreset("${id}"); await wait(800); L.getState().setCustom(false); ${PLAY_TO(19.5)} })()`;
 const SIX_RUN = `(async () => { ${G} S.getState().loadPreset("B"); await wait(400); L.getState().setCustom(true); for (let i = 0; i < 4; i++) S.getState().addUnit(0);
@@ -212,6 +220,7 @@ const UI_SHOTS = [
   ["ui_06_results_stability_1440x900", 1440, 900, "#lab/run", 6000, false, RESULTS("Stability")],
   ["ui_07_learn_1440x900", 1440, 900, "#lab/learn", 3000, false, LEARN],
   ["ui_24_explain_1440x900", 1440, 900, "#lab/run", 6000, false, EXPLAIN],
+  ["ui_25_game_1440x900", 1440, 900, "#lab/game", 3000, false, GAME],
   ["ui_08_setup_1280x720", 1280, 720, "#lab/setup", 3000, false, SETUP_R],
   ["ui_09_run_1280x720", 1280, 720, "#lab/run", 9000, false, POPOVER],
   ["ui_10_setup_1280x600_short", 1280, 600, "#lab/setup", 3000, false, SETUP_R],

@@ -13,6 +13,18 @@ export type RootLocus = S["RootLocus"];
 export type Challenge = S["Challenge"];
 export type ChallengeResult = S["ChallengeResult"];
 
+/* Stability game (A-43): one round, every case run by the solver; "answer" is its verdict. */
+export type Outcome = "stable" | "unstable" | "marginal" | "indeterminate" | "blackout";
+export interface GameCase {
+  label: string; knob: string; value: string; context: { name: string; value: string }[]; outcome: Outcome; what: string;
+  t: number[]; f_hz: number[]; nadir_hz: number; end_hz: number; blackout_t_s: number | null; stopped: string | null; scenario: Scenario;
+}
+export interface GameRound {
+  kind: "learn" | "random"; mode: "single" | "pair"; knob: string; knob_name: string; preset: string; preset_title: string;
+  question: string; choices: Outcome[]; answer: string | null; why: string; cases: GameCase[];
+  index?: number; total?: number; level?: number; seed?: number;
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -45,6 +57,8 @@ export const api = {
   },
   checkChallenge: (challenge_id: string, scenario: Scenario, signal?: AbortSignal) =>
     post<ChallengeResult>("/api/challenge/check", { challenge_id, scenario }, signal),
+  gameRound: (req: { kind: "learn" | "random"; index?: number; level?: number; seed?: number }, signal?: AbortSignal) =>
+    post<GameRound>("/api/game/round", req, signal),
   health: async () => (await fetch("/api/health")).json() as Promise<{ status: string; version: string; advanced_enabled: boolean; explainer?: string }>,
   /** The run in plain words (A-42): solver facts, worded by Gemini when the server has a key, else by a template. */
   explain: (scenario: Scenario, use_ai = true, signal?: AbortSignal) =>

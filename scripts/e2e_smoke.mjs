@@ -161,6 +161,16 @@ const CHECKS = [
     [...document.querySelectorAll('.coach button')].find(b => b.textContent.includes("Skip")).click(); await wait(300);
     const skipped = !document.querySelector('.coach') && localStorage.getItem("gridlab.tour") === "done";
     return { ok: hiddenAfterSkip && onSetup && exampleA && skipped, detail: { hiddenAfterSkip, onSetup, exampleA, skipped } }; })()`],
+  ["stability_game", 1440, 900, "", 2500, false, false, `(async () => { ${G}
+    ${btn("Play: Stable or not?")}.click(); ${until("location.hash === '#lab/game' && document.querySelector('.game__mode')")}
+    document.querySelector('.game__mode').click(); ${until("document.querySelector('.game__q')", 30000)}
+    const first = document.querySelector('.game__knob').innerText.includes("0.05 pu") && /stay stable/.test(document.querySelector('.game__q').innerText);
+    ${btn("Stable")}.click(); ${until("document.querySelector('.game__verdict')")} await wait(3000);
+    const right = /Right/.test(document.querySelector('.game__verdict').innerText) && /Score 1 \\/ 1/.test(document.querySelector('.game__bar').innerText);
+    const drawn = document.querySelectorAll('.game__chart svg polyline').length > 0 && /59\\.42 Hz/.test(document.querySelector('.game__out').innerText);
+    ${btn("Open in the lab")}.click(); ${until("location.hash === '#lab/run'")}
+    const lab = L.getState().custom && S.getState().scenario.units[0].R_pu_own === 0.05 && /^Game:/.test(S.getState().scenario.title);
+    return { ok: first && right && drawn && lab, detail: { first, right, drawn, lab } }; })()`],
   ["add_and_remove_units", 1440, 900, "#lab/setup", 3000, false, false, `(async () => { ${G}
     S.getState().loadPreset("B"); await wait(500); const n0 = S.getState().scenario.units.length;
     for (let i = 0; i < 4; i++) S.getState().addUnit(0); await wait(600); const n6 = S.getState().scenario.units.length;
