@@ -1,6 +1,6 @@
 /* Guided first run (v1.2 trial): three small, non-blocking cards for a first visit. 0: offer Example A on 01 Setup;
    1: press Run on 02 Run (moves on by itself when the run settles, or with Next); 2: read what happened. Skipping or finishing stores "gridlab.tour" = "done"; ?notour
-   hides it. It only loads a preset and changes page through the same store actions the buttons use. */
+   hides it; the Guide button in the top bar starts it again from card 0. It only loads a preset and changes page through the same store actions the buttons use. */
 import { useEffect } from "react";
 import { useLab } from "../state/store";
 import { useSim } from "../sim/store";

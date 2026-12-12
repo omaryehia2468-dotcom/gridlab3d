@@ -152,6 +152,15 @@ const CHECKS = [
     const labelled = /template|Gemini/.test(note);
     S.getState().loadPreset("B"); await wait(800); const cleared = !document.querySelector('.explain__text');
     return { ok: numbers && labelled && cleared && ${noOverflow}, detail: { numbers, labelled, cleared, note: note.slice(0, 80) } }; })()`],
+  ["guide_replays_the_tour", 1440, 900, "#lab/results", 3000, false, false, `(async () => { ${G}
+    L.getState().setTourStep(-1); await wait(300); const hiddenAfterSkip = !document.querySelector('.coach');
+    ${btn("Guide")}.click(); ${until("document.querySelector('.coach') && L.getState().route === 'setup'")} await wait(300);
+    const onSetup = L.getState().route === "setup" && /one run first/i.test(document.querySelector('.coach').innerText);
+    ${btn("Show me")}.click(); ${until("location.hash === '#lab/run' && /2 \\/ 3/.test(document.querySelector('.coach')?.innerText || '')")}
+    const exampleA = S.getState().scenario.id === "A";
+    [...document.querySelectorAll('.coach button')].find(b => b.textContent.includes("Skip")).click(); await wait(300);
+    const skipped = !document.querySelector('.coach') && localStorage.getItem("gridlab.tour") === "done";
+    return { ok: hiddenAfterSkip && onSetup && exampleA && skipped, detail: { hiddenAfterSkip, onSetup, exampleA, skipped } }; })()`],
   ["add_and_remove_units", 1440, 900, "#lab/setup", 3000, false, false, `(async () => { ${G}
     S.getState().loadPreset("B"); await wait(500); const n0 = S.getState().scenario.units.length;
     for (let i = 0; i < 4; i++) S.getState().addUnit(0); await wait(600); const n6 = S.getState().scenario.units.length;
