@@ -134,12 +134,12 @@ const CHECKS = [
     const follows = Math.abs(base - 110) < 0.01 && low < settled - 1 && settled < base && Math.abs(settled - 110 * Math.exp(30 * wSS)) < 0.2;
     S.getState().loadPreset("C"); await wait(600); const twoVoices = "a1" in ss.pitch && "a2" in ss.pitch;
     S.getState().loadPreset("S-TRIP"); await wait(600); const c0 = ss.clacks; S.getState().setSpeed(8); S.getState().play();
-    ${until("S.getState().t > 3", 30000)} S.getState().pause(); const clacks = ss.clacks - c0;
+    ${until("S.getState().t > 3", 30000)} S.getState().pause(); const clacks = ss.clacks - c0; await wait(300); const quietWhenPaused = ss.level === 0;
     L.getState().go("setup"); await wait(300); const quietElsewhere = !ss.on && ss.level === 0; L.getState().go("run"); await wait(300);
     sw().click(); await wait(300); const offAgain = !ss.on && ss.level === 0;
     S.getState().loadPreset("A"); await wait(300);
-    return { ok: offAtStart && follows && twoVoices && clacks === 4 && quietElsewhere && offAgain,
-      detail: { offAtStart, base, low, settled, twoVoices, clacks, quietElsewhere, offAgain } }; })()`],
+    return { ok: offAtStart && follows && twoVoices && clacks === 4 && quietWhenPaused && quietElsewhere && offAgain,
+      detail: { offAtStart, base, low, settled, twoVoices, clacks, quietWhenPaused, quietElsewhere, offAgain } }; })()`],
   ["add_and_remove_units", 1440, 900, "#lab/setup", 3000, false, false, `(async () => { ${G}
     S.getState().loadPreset("B"); await wait(500); const n0 = S.getState().scenario.units.length;
     for (let i = 0; i < 4; i++) S.getState().addUnit(0); await wait(600); const n6 = S.getState().scenario.units.length;

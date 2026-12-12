@@ -2,6 +2,7 @@
    solver frequency deviation Δω, exaggerated as 110 Hz × e^(30·Δω) because a true 1 % change of pitch is hard to hear
    (a 0.58 Hz dip, Example A, lowers the hum by about a quarter, about 5 semitones). Two areas are panned left and right.
    A breaker that opens (unit trip, load-shedding stage) clacks; in a blackout the hum winds down and stops.
+   The hum sounds only while a run plays; pausing or the end of the run fades it out.
    Nothing here feeds back into the solver or the readouts. */
 import { live } from "./live";
 import { useSim } from "./store";
@@ -97,7 +98,9 @@ export function updateSound() {
   // audio params are only touched while the audio clock runs: a suspended clock never drops old automation events
   const audible = !!ctx && ctx.state === "running";
   const coast = live.blackout ? Math.max(0, 1 - (performance.now() - live.blackoutWall) / 1000 / COAST_S) : 1;
-  soundState.level = on ? LEVEL * coast : 0;
+  // heard only while a run plays (and during a blackout's wind-down): a paused or finished run is silent
+  const playing = live.running || (live.blackout && coast > 0);
+  soundState.level = on && playing ? LEVEL * coast : 0;
   for (const a of s.scenario.areas) {
     const anyOnline = s.scenario.units.some((u) => u.area_id === a.id && live.online[u.id] !== false);
     const w = live.w[a.id] ?? 0;
