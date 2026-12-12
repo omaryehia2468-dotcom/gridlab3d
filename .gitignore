@@ -35,3 +35,7 @@ scripts/deliverables/node_modules/
 
 # MATLAB reference data (regenerate with scripts/export_matlab_reference.py)
 matlab/gridlab_reference.json
+
+# Local secrets (the optional Gemini API key for "Explain this run")
+backend/.env
+.env

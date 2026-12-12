@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
 import { useLab } from "../state/store";
 import { useSim } from "../sim/store";
 import { Calc, Metrics, Stability, useStopReason } from "../ui/AnalysisDrawer";
@@ -79,6 +80,44 @@ function PlainSummary() {
   );
 }
 
+/** "Explain this run": the solver's results in plain words. The server words them with Gemini when it has a key and
+    accepts the text only if every number in it is one of the solver's; otherwise a fixed template writes it (A-42). */
+function Explain() {
+  const scenario = useSim((s) => s.scenario);
+  const [st, setSt] = useState<{ busy: boolean; res?: Awaited<ReturnType<typeof api.explain>>; err?: string; plain?: boolean }>({ busy: false });
+  useEffect(() => setSt({ busy: false }), [scenario]);
+  const ask = async () => {
+    setSt({ busy: true });
+    try { setSt({ busy: false, res: await api.explain(scenario) }); }
+    catch (e) { setSt({ busy: false, err: e instanceof Error ? e.message : String(e) }); }
+  };
+  const r = st.res;
+  const text = r && (st.plain ? r.template : r.text);
+  return (
+    <section className="explain" aria-labelledby="explain-h">
+      <div className="explain__head">
+        <h3 id="explain-h">In plain words</h3>
+        <button className="btn btn--quiet" onClick={ask} disabled={st.busy} aria-busy={st.busy}>
+          {st.busy ? "Writing…" : r ? "Explain again" : "Explain this run"}
+        </button>
+      </div>
+      {!r && !st.err && !st.busy && <p className="explain__hint">A short explanation of what happened and why. Every number in it comes from the solver.</p>}
+      {st.err && <p className="explain__note" role="alert">Could not get an explanation: {st.err}</p>}
+      {text && (
+        <>
+          <div className="explain__text" aria-live="polite">{text.split(/\n\n+/).map((p) => <p key={p}>{rich(p)}</p>)}</div>
+          <p className="explain__note">
+            {st.plain ? "Written from the solver's results by a fixed template (no AI)." : r!.note}
+            {r!.source === "gemini" && (
+              <> <button className="linkbtn" onClick={() => setSt({ ...st, plain: !st.plain })}>{st.plain ? "Show the AI wording" : "Show the version without AI"}</button></>
+            )}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
 /** Keep a run as a dashed baseline on the graphs of 02 Run, then change values and run again to compare. */
 export function BaselineBar() {
   const baseline = useSim((s) => s.baseline);
@@ -137,6 +176,7 @@ export function ResultsPage() {
         {tab === "summary" && (
           <>
             <PlainSummary />
+            <Explain />
             <Metrics />
           </>
         )}

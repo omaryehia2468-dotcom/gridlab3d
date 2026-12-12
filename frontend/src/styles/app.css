@@ -877,6 +877,13 @@ p.badge { margin: 0; justify-self: start; font-size: var(--step--1); }
 .page--results .tabs { margin: 0 calc(-1 * var(--gutter)) 16px; }
 .summary { display: grid; gap: 10px; max-width: 54rem; margin-bottom: 20px; }
 .summary__lines { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 1.02rem; line-height: 1.5; color: var(--ink); }
+.explain { max-width: 54rem; margin-bottom: 22px; padding: 14px 16px 12px; border: 1px solid var(--rule); background: var(--paper-2, rgba(0,0,0,0.02)); }
+.explain__head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.explain__head h3 { margin: 0; font-size: 1.05rem; }
+.explain__head .btn { margin-left: auto; }
+.explain__hint, .explain__note { margin: 8px 0 0; font-size: var(--step--1); color: var(--ink-2); }
+.explain__text { margin-top: 10px; font-size: 1.02rem; line-height: 1.55; color: var(--ink); }
+.explain__text p { margin: 0 0 10px; }
 .cmp { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
 .cmp__txt { margin: 0; max-width: 46rem; font-size: var(--step--1); color: var(--ink); }
 

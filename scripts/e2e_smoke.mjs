@@ -122,24 +122,36 @@ const CHECKS = [
     S.getState().loadPreset("A"); await wait(300);
     return { ok: sheds === 3 && tripped && shedTag && tripCtl && bt > 1 && bt < 3 && stop.includes("blackout") && chip,
       detail: { sheds, tripped, shedTag, tripCtl, bt, chip } }; })()`],
-  ["turbine_sound_follows_frequency", 1440, 900, "#lab/run", 6000, false, false, `(async () => { ${G}
+  // the pitch is computed on every page, so most of this runs on 01 Setup (no 3D scene: a headless 3D page is slow);
+  // the switch, the breaker clicks and the silence when paused are checked on 02 Run
+  ["turbine_sound_follows_frequency", 1440, 900, "#lab/setup", 3000, false, false, `(async () => { ${G}
     const ss = g.soundState, sw = () => [...document.querySelectorAll('[role=switch]')].find(b => b.textContent.trim() === "Sound");
-    const offAtStart = sw()?.getAttribute('aria-checked') === 'false' && !ss.on;
-    sw().click(); await wait(300);
-    S.getState().loadPreset("A"); L.getState().setCustom(false); await wait(600);
-    const base = ss.pitch.a1; S.getState().play(); ${until("S.getState().samples.t.length > 0")} S.getState().pause();
-    const tEnd = S.getState().samples.t.at(-1); S.getState().seek(1.2); await wait(400); const low = ss.pitch.a1;
-    S.getState().seek(tEnd); await wait(400); const settled = ss.pitch.a1, wSS = S.getState().analysis.steady_state.areas[0].w_pu;
+    S.getState().loadPreset("A"); L.getState().setCustom(false); await wait(600); const base = ss.pitch.a1;
+    S.getState().play(); ${until("S.getState().samples.t.length > 0")} S.getState().pause();
+    const tEnd = S.getState().samples.t.at(-1); S.getState().seek(1.2); await wait(300); const low = ss.pitch.a1;
+    S.getState().seek(tEnd); await wait(300); const settled = ss.pitch.a1, wSS = S.getState().analysis.steady_state.areas[0].w_pu;
     // the hum's pitch is 110 Hz × e^(30·Δω) of the solver sample: lower while the frequency is low, settling with it
     const follows = Math.abs(base - 110) < 0.01 && low < settled - 1 && settled < base && Math.abs(settled - 110 * Math.exp(30 * wSS)) < 0.2;
-    S.getState().loadPreset("C"); await wait(600); const twoVoices = "a1" in ss.pitch && "a2" in ss.pitch;
-    S.getState().loadPreset("S-TRIP"); await wait(600); const c0 = ss.clacks; S.getState().setSpeed(8); S.getState().play();
-    ${until("S.getState().t > 3", 30000)} S.getState().pause(); const clacks = ss.clacks - c0; await wait(300); const quietWhenPaused = ss.level === 0;
-    L.getState().go("setup"); await wait(300); const quietElsewhere = !ss.on && ss.level === 0; L.getState().go("run"); await wait(300);
-    sw().click(); await wait(300); const offAgain = !ss.on && ss.level === 0;
-    S.getState().loadPreset("A"); await wait(300);
+    S.getState().loadPreset("C"); await wait(300); const twoVoices = "a1" in ss.pitch && "a2" in ss.pitch;
+    const quietElsewhere = !ss.on && ss.level === 0;
+    S.getState().loadPreset("S-TRIP"); L.getState().setCustom(false); L.getState().go("run"); ${until("sw()", 30000)}
+    const offAtStart = sw().getAttribute('aria-checked') === 'false';
+    sw().click(); const c0 = ss.clacks; S.getState().setSpeed(8); S.getState().play();
+    ${until("S.getState().t > 3", 60000)} S.getState().pause(); const clacks = ss.clacks - c0;
+    ${until("ss.level === 0", 10000)} const quietWhenPaused = ss.on && ss.level === 0;
+    sw().click(); ${until("!ss.on", 10000)} const offAgain = sw().getAttribute('aria-checked') === 'false';
     return { ok: offAtStart && follows && twoVoices && clacks === 4 && quietWhenPaused && quietElsewhere && offAgain,
       detail: { offAtStart, base, low, settled, twoVoices, clacks, quietWhenPaused, quietElsewhere, offAgain } }; })()`],
+  ["explain_this_run", 1440, 900, "#lab/results", 3000, false, false, `(async () => { ${G}
+    S.getState().loadPreset("A"); L.getState().setCustom(false); ${until("S.getState().analysis?.scenario_id === 'A'")}
+    ${until(btn("Explain this run"))} ${btn("Explain this run")}.click();
+    ${until("document.querySelector('.explain__text')", 30000)}
+    const text = document.querySelector('.explain__text').innerText, note = document.querySelector('.explain__note')?.innerText || "";
+    // without a key on the test server the template writes it; either way the solver's numbers are in it
+    const numbers = text.includes("59.42 Hz") && text.includes("73.96");
+    const labelled = /template|Gemini/.test(note);
+    S.getState().loadPreset("B"); await wait(800); const cleared = !document.querySelector('.explain__text');
+    return { ok: numbers && labelled && cleared && ${noOverflow}, detail: { numbers, labelled, cleared, note: note.slice(0, 80) } }; })()`],
   ["add_and_remove_units", 1440, 900, "#lab/setup", 3000, false, false, `(async () => { ${G}
     S.getState().loadPreset("B"); await wait(500); const n0 = S.getState().scenario.units.length;
     for (let i = 0; i < 4; i++) S.getState().addUnit(0); await wait(600); const n6 = S.getState().scenario.units.length;

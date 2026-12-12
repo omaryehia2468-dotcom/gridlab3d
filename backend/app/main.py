@@ -5,9 +5,10 @@ import os
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from app.scenarios import ADVANCED, FUNDAMENTALS
-from app import challenges
+from app import challenges, explain
 from app.schemas import AnalysisResult, Challenge, ChallengeRequest, ChallengeResult, Scenario, SimulateRequest, SimulationResult
 from app.solvers import service
 
@@ -26,7 +27,8 @@ def _visible() -> list[Scenario]:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok", "version": VERSION, "advanced_enabled": ADVANCED_ENABLED, "solver": "linear state space, exact discretization"}
+    return {"status": "ok", "version": VERSION, "advanced_enabled": ADVANCED_ENABLED, "solver": "linear state space, exact discretization",
+            "explainer": explain.model_name() if explain.ai_available() else "template"}
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])
@@ -65,6 +67,18 @@ def simulate(req: SimulateRequest) -> SimulationResult:
         return service.simulate(req.scenario, req.t0_s, req.duration_s, req.dt_s, req.x0, req.include_states)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
+
+
+class ExplainRequest(BaseModel):
+    scenario: Scenario
+    use_ai: bool = True
+
+
+@app.post("/api/explain")
+def explain_run(req: ExplainRequest) -> dict:
+    """The run in plain words: solver facts, worded by Gemini when a key is set, else by a template (A-42)."""
+    _gate(req.scenario)
+    return explain.explain(req.scenario, req.use_ai)
 
 
 @app.get("/api/challenges", response_model=list[Challenge])

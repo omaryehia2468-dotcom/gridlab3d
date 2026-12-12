@@ -45,5 +45,9 @@ export const api = {
   },
   checkChallenge: (challenge_id: string, scenario: Scenario, signal?: AbortSignal) =>
     post<ChallengeResult>("/api/challenge/check", { challenge_id, scenario }, signal),
-  health: async () => (await fetch("/api/health")).json() as Promise<{ status: string; version: string; advanced_enabled: boolean }>,
+  health: async () => (await fetch("/api/health")).json() as Promise<{ status: string; version: string; advanced_enabled: boolean; explainer?: string }>,
+  /** The run in plain words (A-42): solver facts, worded by Gemini when the server has a key, else by a template. */
+  explain: (scenario: Scenario, use_ai = true, signal?: AbortSignal) =>
+    post<{ text: string; source: "gemini" | "template"; note: string; model?: string; facts: string[]; template: string }>(
+      "/api/explain", { scenario, use_ai }, signal),
 };

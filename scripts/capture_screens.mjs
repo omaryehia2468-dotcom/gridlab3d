@@ -176,6 +176,10 @@ const SHEET = `(async () => { ${G} S.getState().loadPreset("A"); await wait(800)
   L.getState().select("governor"); await wait(3000); })()`;
 const RESULTS = (t = "Results") => `(async () => { ${G} S.getState().loadPreset("A"); await wait(500); S.getState().setUnit(0, { R_pu_own: 0.08 });
   await wait(500); S.getState().setMode("analytical"); await wait(2500); L.getState().go("results"); await wait(1200); ${TAB(t)} await wait(1500); })()`;
+// "Explain this run" on 03 Analysis (A-42), Example A as given
+const EXPLAIN = `(async () => { ${G} S.getState().loadPreset("A"); await wait(500); S.getState().setMode("analytical"); await wait(2500);
+  L.getState().go("results"); await wait(1200); [...document.querySelectorAll('button')].find(b => b.textContent.trim() === "Explain this run")?.click();
+  for (let i = 0; i < 60 && !document.querySelector('.explain__text'); i++) await wait(250); await wait(800); })()`;
 const LEARN = `(async () => { ${G} await wait(1500); for (let i = 0; i < 3; i++) { ${BTN(".ex__nav button", "Next step")} await wait(300); } await wait(800); })()`;
 const RUN_PRESET = (id) => `(async () => { ${G} S.getState().loadPreset("${id}"); await wait(800); L.getState().setCustom(false); ${PLAY_TO(19.5)} })()`;
 const SIX_RUN = `(async () => { ${G} S.getState().loadPreset("B"); await wait(400); L.getState().setCustom(true); for (let i = 0; i < 4; i++) S.getState().addUnit(0);
@@ -207,6 +211,7 @@ const UI_SHOTS = [
   ["ui_05_results_response_1440x900", 1440, 900, "#lab/run", 6000, false, GRAPHS_A],
   ["ui_06_results_stability_1440x900", 1440, 900, "#lab/run", 6000, false, RESULTS("Stability")],
   ["ui_07_learn_1440x900", 1440, 900, "#lab/learn", 3000, false, LEARN],
+  ["ui_24_explain_1440x900", 1440, 900, "#lab/run", 6000, false, EXPLAIN],
   ["ui_08_setup_1280x720", 1280, 720, "#lab/setup", 3000, false, SETUP_R],
   ["ui_09_run_1280x720", 1280, 720, "#lab/run", 9000, false, POPOVER],
   ["ui_10_setup_1280x600_short", 1280, 600, "#lab/setup", 3000, false, SETUP_R],
