@@ -99,3 +99,19 @@ def test_no_ai_when_not_asked(monkeypatch):
     with_key(monkeypatch)
     r = explain.explain(P["A"], use_ai=False, call=lambda fs, key: pytest.fail("Gemini must not be called"))
     assert r["source"] == "template" and "no AI" in r["note"]
+
+
+def test_gemini_text_cut_off_mid_sentence_is_rejected(monkeypatch):
+    """The live bug of 12 Dec 2026: Gemini's reply ended after one clause, its few numbers all correct."""
+    with_key(monkeypatch)
+    r = explain.explain(P["A"], call=lambda fs, key: "In a single area with 1 generating unit at 60 Hz on a base of 250 MVA, a")
+    assert r["source"] == "template" and "mid-sentence" in r["note"]
+    assert r["text"] == r["template"]
+
+
+def test_gemini_stopping_early_falls_back_to_the_template(monkeypatch):
+    with_key(monkeypatch)
+    reply = {"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": "The frequency dips to 59.11 Hz."}]}}]}
+    monkeypatch.setattr(explain, "_post", lambda url, body, headers: reply)
+    r = explain.explain(P["A"])
+    assert r["source"] == "template" and "cut off" in r["note"]

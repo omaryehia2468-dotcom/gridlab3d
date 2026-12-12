@@ -24,7 +24,7 @@ from app.solvers import service
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_MODEL = "gemini-3.6-flash"  # free tier (ai.google.dev pricing, read 12 Dec 2026); GEMINI_MODEL overrides
 TIMEOUT_S = 45
-MAX_CHARS = 1600
+MAX_CHARS = 2400
 
 SYSTEM = (
     "You explain a power-system simulation to an undergraduate student of power-system control (load frequency "
@@ -188,6 +188,10 @@ def numbers_ok(text: str, fs: list[str]) -> tuple[bool, list[str]]:
     return not bad, bad
 
 
+class GeminiCutOff(Exception):
+    """Gemini stopped before finishing its answer (finishReason other than STOP)."""
+
+
 def _post(url: str, body: dict, headers: dict) -> dict:
     """POST JSON; logs (never the key) when the reply starts and ends, so a slow call shows where the time goes."""
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
@@ -214,10 +218,15 @@ def _gemini(fs: list[str], key: str) -> str:
     body = {
         "systemInstruction": {"parts": [{"text": SYSTEM}]},
         "contents": [{"role": "user", "parts": [{"text": "FACTS:\n- " + "\n- ".join(fs) + "\n\nExplain this run."}]}],
-        "generationConfig": {"maxOutputTokens": 800, "thinkingConfig": {"thinkingLevel": "low"}},
+        # the thinking tokens count against this limit too: 800 left room for only a sentence of the answer
+        "generationConfig": {"maxOutputTokens": 4096, "thinkingConfig": {"thinkingLevel": "low"}},
     }
     data = _post(f"{GEMINI_BASE}/models/{model_name()}:generateContent", body, {"x-goog-api-key": key})
-    parts = (data.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+    cand = (data.get("candidates") or [{}])[0]
+    if cand.get("finishReason", "STOP") != "STOP":  # MAX_TOKENS, SAFETY, ...: the answer is not complete
+        print(f"explain: Gemini stopped early ({cand.get('finishReason')})", file=sys.stderr)
+        raise GeminiCutOff(cand.get("finishReason"))
+    parts = cand.get("content", {}).get("parts", [])
     return "\n\n".join(p["text"].strip() for p in parts if p.get("text") and not p.get("thought"))
 
 
@@ -237,6 +246,9 @@ def explain(sc: Scenario, use_ai: bool = True, call=_gemini) -> dict:
         return _cache[h]
     try:
         text = re.sub(r"[*#_`]+", "", call(fs, key)).strip()
+    except GeminiCutOff:
+        return {**base, "text": base["template"], "source": "template",
+                "note": "Template text: Gemini's answer was cut off before the end."}
     except urllib.error.HTTPError as e:
         why = "the free Gemini quota is used up for now" if e.code == 429 else f"Gemini answered HTTP {e.code}"
         return {**base, "text": base["template"], "source": "template", "note": f"Template text: {why}."}
@@ -244,8 +256,10 @@ def explain(sc: Scenario, use_ai: bool = True, call=_gemini) -> dict:
         return {**base, "text": base["template"], "source": "template",
                 "note": f"Template text: Gemini could not be reached ({type(e).__name__})."}
     ok, bad = numbers_ok(text, fs)
-    if not text or len(text) > MAX_CHARS or not ok:
-        why = f"it used numbers the solver did not give ({', '.join(bad[:4])})" if bad else "its answer was empty or too long"
+    finished = text.rstrip().endswith((".", "!", "?", ")"))  # a cut-off reply ends mid-sentence
+    if not text or len(text) > MAX_CHARS or not ok or not finished:
+        why = (f"it used numbers the solver did not give ({', '.join(bad[:4])})" if bad else
+               "its answer stopped mid-sentence" if text and not finished else "its answer was empty or too long")
         return {**base, "text": base["template"], "source": "template", "note": f"Template text: Gemini's answer was rejected because {why}."}
     res = {**base, "text": text, "source": "gemini", "model": model_name(),
            "note": f"Worded by Google {model_name()}; every number in it was checked against the solver's results."}
