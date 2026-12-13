@@ -239,6 +239,7 @@ const UI_SHOTS = [
   ["ui_26_game_menu_1440x900", 1440, 900, "#lab/game", 2500, false, null],
   ["ui_27_game_fix_1440x900", 1440, 900, "#lab/game", 2500, false, GAME_STORY("fix", "Make the droop gentler")],
   ["ui_28_game_part_1440x900", 1440, 900, "#lab/game", 2500, false, GAME_STORY("part", null)],
+  ["ui_29_game_versus_1440x900", 1440, 900, "#lab/game", 2500, false, GAME_STORY("versus", null)],
   ["ui_08_setup_1280x720", 1280, 720, "#lab/setup", 3000, false, SETUP_R],
   ["ui_09_run_1280x720", 1280, 720, "#lab/run", 9000, false, POPOVER],
   ["ui_10_setup_1280x600_short", 1280, 600, "#lab/setup", 3000, false, SETUP_R],

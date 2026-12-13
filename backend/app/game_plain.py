@@ -113,6 +113,17 @@ def _noop(sc: Scenario) -> None:
     return None
 
 
+# Name of a round's run when it is opened in the lab (the stories all start alike, so they are named here).
+LAB_TITLES = {
+    "factory_on": "a factory switches on", "factory_off": "a factory switches off",
+    "factory_agc": "a factory switches on, with AGC", "trip_no_shedding": "a generator trips, no load shedding",
+    "trip_shedding": "a generator trips, with load shedding", "two_regions": "a load switches on in region 1",
+    "strong_droop": "droop far too aggressive", "slow_governor": "a sluggish governor",
+    "no_shedding": "a generator trips, no load shedding", "offset": "frequency settles below 60 Hz",
+    "agc_too_fast": "AGC tuned far too eagerly",
+}
+
+
 def build(preset: str, change: Change, title: str) -> Scenario:
     sc = PRESETS[preset].model_copy(deep=True)
     change(sc)
@@ -153,33 +164,34 @@ class WhatIf:
 WHATIFS: dict[str, WhatIf] = {w.id: w for w in [
     WhatIf("factory_on", "A",
            "One power station feeds a town on its own. A big factory switches on all at once.",
-           "What does the frequency do?", ("drop_below", "drop_back", "rise_above", "unstable"), "drop_below",
+           "What happens to the town's frequency?", ("drop_below", "drop_back", "rise_above", "unstable"), "drop_below",
            "The extra power first comes out of the spinning rotor's stored energy, so it slows down and the frequency "
            "falls. The governor then opens the steam valve, but with droop alone it settles a little below 60 Hz: the "
            "droop needs a frequency error to keep the extra power flowing."),
     WhatIf("factory_off", "A",
-           "Same station, but this time the factory switches off all at once.",
-           "What does the frequency do?", ("drop_below", "rise_above", "rise_back", "unstable"), "rise_above",
+           "One power station feeds a town on its own. A big factory that was running switches off all at once.",
+           "What happens to the town's frequency?", ("drop_below", "rise_above", "rise_back", "unstable"), "rise_above",
            "With less load, the turbine's power is more than the town uses, so the rotor speeds up and the frequency "
            "rises. The governor closes the valve, and with droop alone it settles a little above 60 Hz.",
            change=_load_step(-50.0)),
     WhatIf("factory_agc", "A",
-           "Same station and same factory, but now the control centre also runs AGC, an integral controller that "
-           "keeps adjusting the speed changer.",
-           "What does the frequency do?", ("drop_below", "drop_back", "unstable", "blackout"), "drop_back",
+           "One power station feeds a town on its own, and its control centre runs AGC, an integral controller that "
+           "keeps adjusting the speed changer. A big factory switches on all at once.",
+           "What happens to the town's frequency?", ("drop_below", "drop_back", "unstable", "blackout"), "drop_back",
            "The droop still catches the fall, but the integral controller keeps adding up the frequency error and "
            "moves the speed changer until the error is zero, so the frequency returns to 60 Hz.",
            change=_agc(7.0), duration=40.0),
     WhatIf("trip_no_shedding", "S-TRIP",
            "Three generators share the load. One of them suddenly trips off, and there is no automatic load "
            "shedding.",
-           "What happens?", ("drop_below", "unstable", "blackout"), "blackout",
+           "What happens to the grid's frequency?", ("drop_below", "unstable", "blackout"), "blackout",
            "The two units left cannot pick up the lost power fast enough. The frequency falls past the generators' "
            "under-frequency protection, which disconnects them: a blackout.",
            change=_ufls(0)),
     WhatIf("trip_shedding", "S-TRIP",
-           "Same three generators and the same trip, but this time automatic load shedding is switched on.",
-           "What happens?", ("drop_below", "unstable", "blackout"), "drop_below",
+           "Three generators share the load. One of them suddenly trips off, and automatic load shedding is "
+           "switched on.",
+           "What happens to the grid's frequency?", ("drop_below", "unstable", "blackout"), "drop_below",
            "As the frequency falls, the load-shedding relays disconnect blocks of load, so the units left can carry "
            "what remains. The frequency settles below 60 Hz instead of reaching the protection's setting."),
     WhatIf("two_regions", "C",
@@ -206,19 +218,22 @@ class Versus:
 
 
 VERSUS: dict[str, Versus] = {v.id: v for v in [
-    Versus("heavy_light", "A", "Same factory, two stations. Whose frequency falls further?",
+    Versus("heavy_light", "A", "Two power stations, each feeding a town on its own, are identical except for their rotors. The same big "
+           "factory switches on in both towns. Whose frequency falls further?",
            ("A heavy rotor: lots of stored energy (high inertia)", _all_units("H_s", 10.0)),
            ("A light rotor: little stored energy (low inertia)", _all_units("H_s", 2.0)),
            "deeper", "B",
            "Inertia is the energy stored in the spinning rotor. With less of it, the rotor slows down faster, so the "
            "frequency falls further before the governor can catch it."),
-    Versus("shedding", "S-TRIP", "A generator trips in both. Which one keeps the lights on?",
+    Versus("shedding", "S-TRIP", "Two grids, each with three generators sharing the load. In both, one generator suddenly trips off. Which "
+           "grid keeps the lights on?",
            ("No automatic load shedding", _ufls(0)),
            ("Automatic load shedding switched on", _noop),
            "lights", "B",
            "Load shedding disconnects some load as the frequency falls, so the remaining generators can hold the "
            "rest. Without it the frequency reaches the generators' protection setting."),
-    Versus("droop_or_agc", "A", "Same factory switches on. Which one ends back at exactly 60 Hz?",
+    Versus("droop_or_agc", "A", "Two identical power stations, each feeding a town on its own, are controlled in different ways. The same "
+           "big factory switches on in both towns. Whose frequency ends back at exactly 60 Hz?",
            ("Droop only", _noop),
            ("Droop plus AGC (integral control)", _agc(7.0)),
            "back", "B",
@@ -241,7 +256,7 @@ def _metric(v: Versus, cases: list[dict]) -> str:
 def whatif_round(wid: str) -> dict:
     if wid in WHATIFS:
         w = WHATIFS[wid]
-        sc = build(w.preset, w.change, w.story.split(".")[0])
+        sc = build(w.preset, w.change, LAB_TITLES[w.id])
         r = simulate(sc, w.duration)
         case = _case(sc, r, "", w.story)
         answer = classify_region2(r) if w.region2 else case["outcome"]
@@ -253,7 +268,9 @@ def whatif_round(wid: str) -> dict:
     for label, (desc, change) in zip("AB", (v.a, v.b)):
         sc = build(v.preset, change, desc)
         cases.append(_case(sc, simulate(sc, v.duration), label, desc))
-    return {"mode": "versus", "id": f"versus:{v.id}", "story": "", "question": v.question,
+    setup, _, ask = v.question.rpartition(". ")   # the situation goes above, the question itself below
+    return {"mode": "versus", "id": f"versus:{v.id}", "story": setup + "." if setup else "",
+            "question": ask if setup else v.question,
             "choices": [{"id": c["label"], "label": c["desc"]} for c in cases], "answer": _metric(v, cases),
             "why": v.why, "cases": cases}
 
@@ -273,8 +290,8 @@ class Fix:
     duration: float = 20.0
 
 
-GOAL_TEXT = {"stable": "stops the growing swings", "lights": "avoids the blackout", "back": "brings the frequency "
-             "back to exactly 60 Hz"}
+GOAL_TEXT = {"stable": "stops the frequency's growing swings", "lights": "avoids the blackout",
+             "back": "brings the frequency back to exactly 60 Hz"}
 
 
 def _ok(goal: str, outcome: str) -> bool:
@@ -287,7 +304,7 @@ def _ok(goal: str, outcome: str) -> bool:
 
 FIXES: dict[str, Fix] = {f.id: f for f in [
     Fix("strong_droop", "A",
-        "After a factory switches on, the station's frequency swings more and more. Someone set the droop far too "
+        "One power station feeds a town on its own. After a big factory switches on, the frequency swings more and more. Someone set the droop far too "
         "aggressive.", _all_units("R_pu_own", 0.012), "stable",
         (("gentler", "Make the droop gentler", _all_units("R_pu_own", 0.05)),
          ("stronger", "Make the droop even more aggressive", _all_units("R_pu_own", 0.008)),
@@ -297,7 +314,8 @@ FIXES: dict[str, Fix] = {f.id: f for f in [
         "A gentler droop means the governor reacts less hard to each swing, so it stops overshooting. A smaller "
         "load step does not help: in this model the swings grow whatever the size of the disturbance."),
     Fix("slow_governor", "A",
-        "The frequency swings more and more after a load jump. The governor's valve mechanism has become very "
+        "One power station feeds a town on its own. After a big factory switches on, the frequency swings more and "
+        "more. The governor's valve mechanism has become very "
         "sluggish.", _then(_all_units("R_pu_own", 0.02), _all_units("Tg_s", 1.0)), "stable",
         (("faster_gov", "Repair the governor so it is fast again", _all_units("Tg_s", 0.2)),
          ("stronger", "Make the droop more aggressive", _all_units("R_pu_own", 0.012)),
@@ -306,7 +324,8 @@ FIXES: dict[str, Fix] = {f.id: f for f in [
         "A slow governor corrects late, out of step with the swing, so it pushes the swing further. A fast governor "
         "corrects in time. A more aggressive droop or a lighter rotor makes the swings worse."),
     Fix("no_shedding", "S-TRIP",
-        "A generator trips and the frequency falls until the protection disconnects everything: a blackout.",
+        "Three generators share the load, with no automatic load shedding. One of them trips, and the frequency "
+        "falls until the protection disconnects everything: a blackout.",
         _ufls(0), "lights",
         (("shedding", "Switch on automatic load shedding", _ufls(3)),
          ("slower_gov", "Make the governors slower", _all_units("Tg_s", 0.6)),
@@ -315,7 +334,8 @@ FIXES: dict[str, Fix] = {f.id: f for f in [
         "Load shedding disconnects blocks of load as the frequency falls, so the generators left are no longer "
         "overloaded. Slower governors and lighter rotors only let the frequency fall faster."),
     Fix("offset", "A",
-        "After a factory switches on, the frequency settles below 60 Hz and stays there. The customers want exactly "
+        "One power station feeds a town on its own. After a big factory switches on, the frequency settles below 60 Hz "
+        "and stays there. The customers want exactly "
         "60 Hz back.", _noop, "back",
         (("agc", "Switch on AGC (an integral controller)", _agc(7.0)),
          ("stronger", "Make the droop a little more aggressive", _all_units("R_pu_own", 0.03)),
@@ -325,7 +345,8 @@ FIXES: dict[str, Fix] = {f.id: f for f in [
         "heavier rotor only slows the fall. The integral controller keeps acting until the error is zero.",
         duration=40.0),
     Fix("agc_too_fast", "A",
-        "The control centre's AGC was tuned far too eagerly, and now the frequency swings more and more.",
+        "One power station feeds a town on its own. Its control centre's AGC was tuned far too eagerly, and after a "
+        "big factory switches on the frequency swings more and more.",
         _agc(40.0), "stable",
         (("calmer", "Turn the AGC gain down", _agc(7.0)),
          ("eager", "Turn the AGC gain up even more", _agc(80.0)),
@@ -338,7 +359,7 @@ FIXES: dict[str, Fix] = {f.id: f for f in [
 
 def fix_round(fid: str) -> dict:
     f = FIXES[fid]
-    sc = build(f.preset, f.broken, f.story.split(".")[0])
+    sc = build(f.preset, f.broken, LAB_TITLES[f.id])
     broken = _case(sc, simulate(sc, f.duration), "", "As it is now")
     results = {}
     for aid, words, change in f.actions:
@@ -348,7 +369,7 @@ def fix_round(fid: str) -> dict:
         results[aid] = c
     good = [aid for aid, c in results.items() if c["fixed"]]
     return {"mode": "fix", "id": f"fix:{f.id}", "story": f.story,
-            "question": f"Which change {GOAL_TEXT[f.goal]}?",
+            "question": f"Which change to the station {GOAL_TEXT[f.goal]}?",
             "choices": [{"id": aid, "label": words} for aid, words, _ in f.actions],
             "answer": good[0] if len(good) == 1 else "", "why": f.why, "cases": [broken], "results": results,
             "goal": f.goal}

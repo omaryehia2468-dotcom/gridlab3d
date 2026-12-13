@@ -82,3 +82,16 @@ def test_api_story_and_mix():
         assert j["answer"] and j["id"] != "quiz:p_affects"
     assert {"whatif", "fix", "quiz", "part"} <= kinds and ({"single", "pair"} & kinds)
     assert c.post("/api/game/round", json={"kind": "story", "index": 99}).status_code == 422
+
+
+def test_rounds_stand_on_their_own():
+    """Endless mode shuffles rounds, so no round may lean on the one before ("Same station…"), and every
+    question names what it asks about (team request)."""
+    texts = [w.story for w in g.WHATIFS.values()] + [f.story for f in g.FIXES.values()]
+    texts += [v.question for v in g.VERSUS.values()]
+    for t in texts:
+        assert not t.lower().startswith("same"), t
+        assert "same station" not in t.lower() and "same trip" not in t.lower(), t
+    for w in g.WHATIFS.values():
+        assert w.question.startswith("What happens to "), w.question
+    assert set(g.LAB_TITLES) >= set(g.WHATIFS) | set(g.FIXES)
